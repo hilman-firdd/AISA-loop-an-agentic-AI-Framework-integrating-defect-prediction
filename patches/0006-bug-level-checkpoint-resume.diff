@@ -1,0 +1,110 @@
+--- a/experiments/run_defects4j.py
++++ b/experiments/run_defects4j.py
+@@ -17,8 +17,10 @@
+ import argparse
+ from pathlib import Path
+ 
+-from common import JsonlWriter, make_dpa, prediction_metrics
++from common import JsonlWriter, make_dpa, prediction_metrics  # (puts the repo root on sys.path)
+ 
++import checkpoint
++
+ from aisqa.agents.tga import TestGenerationAgent
+ from aisqa.llm import make_llm
+ from aisqa.loop import make_config, make_coordinator, run_cycle
+@@ -53,37 +55,61 @@
+     ap.add_argument("--workdir", default="/tmp/aisqa_d4j")
+     ap.add_argument("--out", default="results/d4j")
+     ap.add_argument("--keep-checkouts", action="store_true")
++    ap.add_argument("--resume", action="store_true",
++                    help="continue from <out>/checkpoint.pkl (bug-level; see checkpoint.py)")
+     args = ap.parse_args()
+ 
+     out = Path(args.out)
+-    write = JsonlWriter(out / f"{args.project}.jsonl")
++    jsonl = out / f"{args.project}.jsonl"
++    ck_path = out / "checkpoint.pkl"
++    ck = checkpoint.load(ck_path) if args.resume else None
++    if ck is not None:          # drop records of a bug that was interrupted half-way
++        checkpoint.truncate(jsonl, ck["jsonl_bytes"])
++        print(f"resuming seed={ck['seed']} at eval bug #{ck['next_bug']} config #{ck['next_cfg']}",
++              flush=True)
++    write = JsonlWriter(jsonl)
+     bugs = parse_bugs(args.bugs, args.order)
+     warm, evalb = bugs[: args.warmup], bugs[args.warmup:]
+ 
+-    for seed in args.seeds:
+-        # one DPA per configuration that uses it; B5 = offline copy of the DPA
+-        dpas = {k: make_dpa(args.dpa, online=(k in ("FULL", "A2")), seed=seed)
+-                for k in args.configs + ["B5"] if k not in ("B2", "B3")}
+-        coords = {k: make_coordinator(make_config(k), seed) for k in args.configs}
+-        wm, wl = [], []
+-        for b in warm:
+-            r = Defects4JRunner(args.project, b, args.workdir)
+-            truth = r.ground_truth()
+-            wm += r.methods()
+-            wl += [int(m.id in truth) for m in r.methods()]
+-            if not args.keep_checkouts:
+-                r.cleanup()
+-        for d in dpas.values():
+-            d.fit(wm, wl)
++    for si, seed in enumerate(args.seeds):
++        if ck is not None and si < args.seeds.index(ck["seed"]):
++            continue            # seed already completed before the checkpoint
++        if ck is not None and seed == ck["seed"]:
++            dpas, coords = checkpoint.restore(ck)
++            start, start_cfg = ck["next_bug"], ck["next_cfg"]
++        else:
++            # one DPA per configuration that uses it; B5 = offline copy of the DPA
++            dpas = {k: make_dpa(args.dpa, online=(k in ("FULL", "A2")), seed=seed)
++                    for k in args.configs + ["B5"] if k not in ("B2", "B3")}
++            coords = {k: make_coordinator(make_config(k), seed) for k in args.configs}
++            wm, wl = [], []
++            for b in warm:
++                r = Defects4JRunner(args.project, b, args.workdir)
++                truth = r.ground_truth()
++                wm += r.methods()
++                wl += [int(m.id in truth) for m in r.methods()]
++                if not args.keep_checkouts:
++                    r.cleanup()
++            for d in dpas.values():
++                d.fit(wm, wl)
++            start, start_cfg = 0, 0
++            checkpoint.save(ck_path, seed=seed, next_bug=0, next_cfg=0, jsonl=jsonl, dpas=dpas,
++                            coords=coords)
+ 
+-        for b in evalb:
++        for bi, b in enumerate(evalb):
++            if bi < start:
++                continue
++            first_cfg = start_cfg if bi == start else 0
+             runner = Defects4JRunner(args.project, b, args.workdir)
+             truth = runner.ground_truth()
+             # B5 offline DPA: prediction only
+-            write({"rq": "RQ1b", "project": args.project, "bug": b, "seed": seed,
+-                   "config": "B5 Offline DPA",
+-                   **prediction_metrics(dpas["B5"].score(runner.methods()), truth)})
+-            for key in args.configs:
++            if first_cfg == 0:      # (already written if resuming inside this bug)
++                write({"rq": "RQ1b", "project": args.project, "bug": b, "seed": seed,
++                       "config": "B5 Offline DPA",
++                       **prediction_metrics(dpas["B5"].score(runner.methods()), truth)})
++            for ci, key in enumerate(args.configs):
++                if ci < first_cfg:
++                    continue
+                 cfg = make_config(key, budget=args.budget)
+                 llm = make_llm(temperature=args.temperature, seed=seed)
+                 tga = TestGenerationAgent(llm, use_feedback=cfg.exec_feedback)
+@@ -98,8 +124,12 @@
+                 print(f"seed={seed} bug={b} {cfg.name}: tests={res.n_tests} "
+                       f"valid={res.valid_ratio:.1f}% cov={res.coverage:.1f}% "
+                       f"detected={res.defect_detected}", flush=True)
++                checkpoint.save(ck_path, seed=seed, next_bug=bi, next_cfg=ci + 1, jsonl=jsonl,
++                                dpas=dpas, coords=coords)
+             if not args.keep_checkouts:
+                 runner.cleanup()
++            checkpoint.save(ck_path, seed=seed, next_bug=bi + 1, next_cfg=0, jsonl=jsonl, dpas=dpas,
++                            coords=coords)
+         for k, c in coords.items():
+             if hasattr(c, "save"):
+                 c.save(out / f"policy_{args.project}_{k}_seed{seed}.json")

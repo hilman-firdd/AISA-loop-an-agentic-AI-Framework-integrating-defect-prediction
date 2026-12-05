@@ -1,0 +1,21 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 13248.04it/s]
+seed=4 bug=30 B2 Single-shot LLM: tests=30 valid=100.0% cov=10.0% detected=False
+seed=4 bug=30 B3 Multi-agent without RL: tests=30 valid=100.0% cov=7.6% detected=False
+seed=4 bug=30 A1 Without online update: tests=30 valid=50.0% cov=6.5% detected=False
+seed=4 bug=30 A2 Without execution feedback: tests=30 valid=43.3% cov=7.2% detected=False
+seed=4 bug=30 AISQA-Loop: tests=30 valid=60.0% cov=5.9% detected=False
+seed=4 bug=29 B2 Single-shot LLM: tests=30 valid=33.3% cov=76.1% detected=False
+seed=4 bug=29 B3 Multi-agent without RL: tests=30 valid=53.3% cov=78.9% detected=False
+seed=4 bug=29 A1 Without online update: tests=30 valid=30.0% cov=73.2% detected=False
+seed=4 bug=29 A2 Without execution feedback: tests=30 valid=36.7% cov=70.4% detected=False
+seed=4 bug=29 AISQA-Loop: tests=30 valid=43.3% cov=74.6% detected=False
+seed=4 bug=28 B2 Single-shot LLM: tests=30 valid=100.0% cov=57.1% detected=False
+seed=4 bug=28 B3 Multi-agent without RL: tests=30 valid=30.0% cov=71.4% detected=False
+seed=4 bug=28 A1 Without online update: tests=30 valid=33.3% cov=71.4% detected=False
+seed=4 bug=28 A2 Without execution feedback: tests=30 valid=100.0% cov=57.1% detected=False
+seed=4 bug=28 AISQA-Loop: tests=30 valid=33.3% cov=71.4% detected=False
+seed=4 bug=27 B2 Single-shot LLM: tests=30 valid=93.3% cov=41.9% detected=False
+seed=4 bug=27 B3 Multi-agent without RL: tests=30 valid=66.7% cov=24.8% detected=False
+seed=4 bug=27 A1 Without online update: tests=30 valid=100.0% cov=40.4% detected=False
+seed=4 bug=27 A2 Without execution feedback: tests=30 valid=80.0% cov=20.5% detected=False
+seed=4 bug=27 AISQA-Loop: tests=30 valid=96.7% cov=28.1% detected=False

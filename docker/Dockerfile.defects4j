@@ -1,0 +1,33 @@
+# Linux environment for the Defects4J experiments (RQ1b + RQ2).
+# Java 11 + Perl + SVN + Defects4J (pinned) + Python deps for aisqa-loop.
+# Build : docker build -f docker/Dockerfile.defects4j -t aisqa-d4j .
+# Run   : see docker/README_DOCKER.md
+FROM eclipse-temurin:11-jdk-noble
+
+ARG D4J_REF=v3.0.1
+
+ENV DEBIAN_FRONTEND=noninteractive \
+    LANG=C.UTF-8 LC_ALL=C.UTF-8 \
+    TZ=UTC
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        git subversion perl cpanminus curl unzip bc build-essential ca-certificates \
+        python3 python3-venv python3-pip \
+    && rm -rf /var/lib/apt/lists/*
+
+# Defects4J (pinned tag) -- steps follow README section 2.
+RUN git clone --depth 1 --branch ${D4J_REF} https://github.com/rjust/defects4j /opt/defects4j \
+    && cd /opt/defects4j && cpanm --installdeps . && ./init.sh
+ENV PATH=/opt/defects4j/framework/bin:$PATH
+
+# Python deps. torch/transformers are intentionally NOT installed: the trial and the
+# planned runs use --dpa metric. Add them only if --dpa code is needed.
+RUN python3 -m venv /opt/venv \
+    && /opt/venv/bin/pip install --no-cache-dir "numpy>=1.26" "pandas>=2.0" "scipy>=1.11" \
+       "scikit-learn>=1.4" "javalang>=0.13" "pytest>=8"
+ENV PATH=/opt/venv/bin:$PATH
+
+# git refuses repos owned by another uid (bind-mounted checkouts); runner uses git log.
+RUN git config --system --add safe.directory '*'
+
+WORKDIR /work

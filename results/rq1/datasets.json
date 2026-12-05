@@ -1,0 +1,32 @@
+[
+  {
+    "dataset": "JM1",
+    "modules_raw": 7720,
+    "duplicates_removed": 0,
+    "inconsistent_removed": 0,
+    "modules": 7720,
+    "features": 21,
+    "defective": 1612,
+    "defect_rate_pct": 20.88
+  },
+  {
+    "dataset": "KC1",
+    "modules_raw": 1162,
+    "duplicates_removed": 0,
+    "inconsistent_removed": 0,
+    "modules": 1162,
+    "features": 21,
+    "defective": 294,
+    "defect_rate_pct": 25.3
+  },
+  {
+    "dataset": "PC1",
+    "modules_raw": 679,
+    "duplicates_removed": 0,
+    "inconsistent_removed": 0,
+    "modules": 679,
+    "features": 37,
+    "defective": 55,
+    "defect_rate_pct": 8.1
+  }
+]

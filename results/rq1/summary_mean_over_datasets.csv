@@ -1,0 +1,5 @@
+model,accuracy,recall,fpr,mcc,auc
+DPA metric variant,0.7299,0.601,0.2469,0.2884,0.7542
+Logistic regression,0.7019,0.6647,0.2904,0.282,0.7592
+Naive Bayes,0.6874,0.6002,0.2963,0.2338,0.7298
+Random forest,0.8311,0.2659,0.052,0.2925,0.7665

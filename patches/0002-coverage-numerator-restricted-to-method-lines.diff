@@ -1,0 +1,22 @@
+--- a/aisqa/loop.py
++++ b/aisqa/loop.py
+@@ -86,6 +86,10 @@
+     methods = runner.methods()
+     by_id = {m.id: m for m in methods}
+     total_lines = sum(len(m.lines) for m in methods) or 1
++    # coverage is measured over the candidate methods' lines (the denominator above);
++    # runners such as Cobertura/JaCoCo also report field initialisers, signatures, other
++    # classes, ... which must not enter the numerator (otherwise coverage can exceed 100%)
++    universe = {(m.file, l) for m in methods for l in m.lines}
+     risk = dpa.score(methods) if (cfg.use_dpa and dpa is not None) else {m.id: 0.5 for m in methods}
+     res = CycleResult(config=cfg.name, risk_before=dict(risk))
+ 
+@@ -152,7 +156,7 @@
+             test.status, test.message, test.covered = out.status, out.message, out.covered
+             if out.status == "failing":
+                 test.defect_revealing = runner.confirm_defect(test)
+-            covered |= out.covered
++            covered |= out.covered & universe
+             res.outcomes.append(out.status)
+             res.n_tests += 1
+             if test.defect_revealing:

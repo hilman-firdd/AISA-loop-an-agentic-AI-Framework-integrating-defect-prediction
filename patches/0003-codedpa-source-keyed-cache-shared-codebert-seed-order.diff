@@ -1,0 +1,59 @@
+--- a/aisqa/dpa/code_dpa.py
++++ b/aisqa/dpa/code_dpa.py
+@@ -15,6 +15,7 @@
+ """
+ from __future__ import annotations
+ 
++import hashlib
+ import random
+ 
+ import numpy as np
+@@ -128,6 +129,23 @@
+         return self.cache[key]
+ 
+ 
++_SHARED_BERT: dict[tuple[str, str], CodeBERTCache] = {}
++
++
++def shared_codebert(name="microsoft/codebert-base", device="cpu") -> CodeBERTCache:
++    """One frozen CodeBERT (and embedding cache) per process: it is never trained, so all
++    DPA instances can share it; this keeps memory at ~0.5 GB instead of 0.5 GB per DPA."""
++    if (name, device) not in _SHARED_BERT:
++        _SHARED_BERT[(name, device)] = CodeBERTCache(name, device)
++    return _SHARED_BERT[(name, device)]
++
++
++def _source_key(source: str) -> str:
++    # embeddings are cached per method *source*: the same method id appears in many bug
++    # versions with different code, so caching by id would reuse a stale embedding
++    return hashlib.sha1(source.encode("utf-8", "replace")).hexdigest()
++
++
+ class DPANet(nn.Module):
+     def __init__(self, vocab_size=512, d_ast=64, d_sem=768, d_tmp=32):
+         super().__init__()
+@@ -148,18 +166,20 @@
+     """Same interface as OnlineMetricDPA: fit / score / update."""
+ 
+     def __init__(self, online=True, epochs=5, lr=1e-3, replay=2000, seed=0, device="cpu"):
+-        torch.manual_seed(seed)
+-        random.seed(seed)
+         self.online, self.epochs, self.lr, self.replay_size = online, epochs, lr, replay
+         self.vocab = NodeVocab()
+-        self.bert = CodeBERTCache(device=device)
++        self.bert = shared_codebert(device=device)
++        # seed right before the trainable net is built, so its initial weights depend only on
++        # `seed` (not on whether/how CodeBERT loading consumed the global RNG)
++        torch.manual_seed(seed)
++        random.seed(seed)
+         self.net = DPANet()
+         self.buffer: list[tuple[MethodInfo, int]] = []
+         self.fitted = False
+ 
+     def _forward(self, m: MethodInfo, grow=False):
+         ids, edges = method_ast_graph(m.source, self.vocab, grow)
+-        return self.net(ids, edges, self.bert(m.id, m.source), m.history)
++        return self.net(ids, edges, self.bert(_source_key(m.source), m.source), m.history)
+ 
+     def _train(self, data, params, epochs):
+         pos = sum(y for _, y in data)

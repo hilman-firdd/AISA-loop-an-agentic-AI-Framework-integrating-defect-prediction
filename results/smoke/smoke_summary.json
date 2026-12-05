@@ -1,0 +1,80 @@
+{
+  "B2": {
+    "coverage_mean": 28.081708764124432,
+    "valid_mean": 78.66666666666667,
+    "detected_pct": 70.0,
+    "km_median_steps": 15.0
+  },
+  "B3": {
+    "coverage_mean": 23.511396200659906,
+    "valid_mean": 74.83333333333334,
+    "detected_pct": 70.0,
+    "km_median_steps": 21.0
+  },
+  "A1": {
+    "coverage_mean": 22.80774956883931,
+    "valid_mean": 76.50000000000001,
+    "detected_pct": 100.0,
+    "km_median_steps": 2.0
+  },
+  "A2": {
+    "coverage_mean": 23.380086220639647,
+    "valid_mean": 76.28847206433413,
+    "detected_pct": 100.0,
+    "km_median_steps": 2.0
+  },
+  "FULL": {
+    "coverage_mean": 23.380086220639647,
+    "valid_mean": 76.28847206433413,
+    "detected_pct": 100.0,
+    "km_median_steps": 2.0
+  },
+  "prediction_mcc_mean": {
+    "B5": 0.5737185781318892,
+    "A1": 0.5737185781318892,
+    "FULL": 0.5632723527468957
+  },
+  "tests": {
+    "coverage FULL vs B2 (Wilcoxon p)": 1.9073486328125e-06,
+    "coverage FULL vs B2 (A12)": 0.155,
+    "time-to-detect FULL vs B3 (log-rank p)": 5.602466577671577e-06,
+    "detection FULL vs B2 (McNemar p)": 0.03125
+  },
+  "ppo_policy_weights": [
+    [
+      0.003,
+      0.002,
+      -0.005
+    ],
+    [
+      -0.022,
+      0.022,
+      0.0
+    ],
+    [
+      0.031,
+      0.005,
+      -0.036
+    ],
+    [
+      0.003,
+      0.011,
+      -0.014
+    ],
+    [
+      -0.002,
+      0.028,
+      -0.026
+    ],
+    [
+      -0.004,
+      0.004,
+      0.001
+    ],
+    [
+      0.006,
+      0.04,
+      -0.046
+    ]
+  ]
+}

@@ -1,0 +1,41 @@
+--- a/aisqa/llm.py
++++ b/aisqa/llm.py
+@@ -33,12 +33,17 @@
+                 "completion_tokens": self.completion_tokens}
+ 
+ 
++MAX_TOKENS = int(os.environ.get("AISQA_LLM_MAX_TOKENS", "4096"))
++# per-request timeout; raise it when several runs share one local server (requests queue)
++TIMEOUT_S = float(os.environ.get("AISQA_LLM_TIMEOUT", "300"))
++
++
+ def _post(url: str, headers: dict, body: dict, retries: int = 5) -> dict:
+     data = json.dumps(body).encode()
+     for i in range(retries):
+         try:
+             req = urllib.request.Request(url, data=data, headers=headers, method="POST")
+-            with urllib.request.urlopen(req, timeout=300) as r:
++            with urllib.request.urlopen(req, timeout=TIMEOUT_S) as r:
+                 return json.loads(r.read().decode())
+         except Exception:  # network/rate limit: exponential back-off
+             if i == retries - 1:
+@@ -50,7 +55,9 @@
+ class OpenAIClient(LLMClient):
+     def complete(self, system: str, prompt: str) -> str:
+         base = os.environ.get("AISQA_LLM_BASE_URL", "https://api.openai.com/v1").rstrip("/")
+-        body = {"model": self.model, "temperature": self.temperature,
++        # output cap = the AnthropicClient's; without it a local server with context shifting
++        # (Ollama/llama.cpp) can generate forever on a degenerate repetition loop
++        body = {"model": self.model, "temperature": self.temperature, "max_tokens": MAX_TOKENS,
+                 "messages": [{"role": "system", "content": system},
+                              {"role": "user", "content": prompt}]}
+         if self.seed is not None:
+@@ -67,7 +74,7 @@
+ 
+ class AnthropicClient(LLMClient):
+     def complete(self, system: str, prompt: str) -> str:
+-        body = {"model": self.model, "max_tokens": 4096, "temperature": self.temperature,
++        body = {"model": self.model, "max_tokens": MAX_TOKENS, "temperature": self.temperature,
+                 "system": system, "messages": [{"role": "user", "content": prompt}]}
+         res = _post("https://api.anthropic.com/v1/messages",
+                     {"Content-Type": "application/json",

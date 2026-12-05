@@ -1,0 +1,21 @@
+{
+  "system": "orders",
+  "repo": "/path/to/order-processing-service.git",
+  "module": ".",
+  "src_dir": "src/main/java",
+  "test_dir": "src/test/java",
+  "build_cmd": "mvn -q -o -DskipTests test-compile",
+  "test_cmd": "mvn -q -o surefire:test -Dtest={fqcn}#testGenerated -DfailIfNoTests=false",
+  "coverage_cmd": "mvn -q -o jacoco:prepare-agent surefire:test jacoco:report -Dtest={fqcn}#testGenerated -DfailIfNoTests=false",
+  "coverage_xml": "target/site/jacoco/jacoco.xml",
+  "suite_cmd": "mvn -q -o test",
+  "ci_interval_hours": 4,
+  "release_horizon_hours": 168,
+  "warmup_defects": [
+    {"id": "W1", "fix_commit": "<sha of an older fix commit>"}
+  ],
+  "defects": [
+    {"id": "D1", "fix_commit": "<sha of the fix commit>", "issue": "ORD-123"},
+    {"id": "D2", "fix_commit": "<sha>", "issue": "ORD-140"}
+  ]
+}

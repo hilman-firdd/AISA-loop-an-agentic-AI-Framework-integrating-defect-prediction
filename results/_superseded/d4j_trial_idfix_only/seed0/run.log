@@ -1,0 +1,11 @@
+Traceback (most recent call last):
+  File "/work/experiments/run_defects4j.py", line 109, in <module>
+    main()
+  File "/work/experiments/run_defects4j.py", line 59, in main
+    write = JsonlWriter(out / f"{args.project}.jsonl")
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/work/experiments/common.py", line 31, in __init__
+    path.parent.mkdir(parents=True, exist_ok=True)
+  File "/usr/lib/python3.12/pathlib.py", line 1313, in mkdir
+    os.mkdir(self, mode)
+FileExistsError: [Errno 17] File exists: '/out'

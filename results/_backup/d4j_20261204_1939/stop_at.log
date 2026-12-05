@@ -1,0 +1,28 @@
+[2026-11-30 10:44:11] driver stopped (seed containers keep running)
+[2026-11-30 10:44:11] draining: each seed stops after its current cycle; hard stop at 11:20
+[2026-11-30 11:01:39] seed 4 stopped at a cycle boundary; last finished: seed=4 bug=27 AISQA-Loop: tests=30 valid=96.7% cov=28.1% detected=False
+[2026-11-30 11:02:58] seed 3 stopped at a cycle boundary; last finished: seed=3 bug=27 A2 Without execution feedback: tests=30 valid=100.0% cov=3.8% dete
+[2026-11-30 11:07:55] seed 2 stopped at a cycle boundary; last finished: seed=2 bug=27 A2 Without execution feedback: tests=30 valid=86.7% cov=25.6% dete
+[2026-11-30 11:20:42] seed 1 stopped at 11:20 (its unfinished cycle is redone on resume); last finished: seed=1 bug=27 A2 Without execution feedback: tests=30 valid=90.0% cov=30.4% dete
+[2026-11-30 11:21:11] seed 0 stopped at 11:20 (its unfinished cycle is redone on resume); last finished: seed=0 bug=24 B2 Single-shot LLM: tests=30 valid=93.3% cov=41.7% detected=False
+[2026-11-30 11:21:11] seed 0: 26 cycles saved; checkpoint present
+[2026-11-30 11:21:11] seed 1: 19 cycles saved; checkpoint present
+[2026-11-30 11:21:11] seed 2: 19 cycles saved; checkpoint present
+[2026-11-30 11:21:11] seed 3: 19 cycles saved; checkpoint present
+[2026-11-30 11:21:11] seed 4: 20 cycles saved; checkpoint present
+[2026-11-30 11:21:12] backup written: /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/_backup/d4j_20261130_1121
+[2026-11-30 11:21:12] all seeds stopped; resume with: bash /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/d4j/resume.sh
+[2026-12-01 13:45:03] driver stopped (seed containers keep running)
+[2026-12-01 13:45:03] draining: each seed stops after its current cycle; hard stop at 14:30
+[2026-12-01 13:45:45] seed 3 stopped at a cycle boundary; last finished: seed=3 bug=19 A1 Without online update: tests=30 valid=33.3% cov=78.6% detected=
+[2026-12-01 13:50:41] seed 1 stopped at a cycle boundary; last finished: seed=1 bug=20 AISQA-Loop: tests=30 valid=76.7% cov=14.5% detected=False
+[2026-12-01 14:01:49] seed 0 stopped at a cycle boundary; last finished: seed=0 bug=19 AISQA-Loop: tests=30 valid=46.7% cov=78.6% detected=False
+[2026-12-01 14:15:21] seed 2 stopped at a cycle boundary; last finished: seed=2 bug=19 B3 Multi-agent without RL: tests=30 valid=30.0% cov=50.0% detected
+[2026-12-01 14:23:09] seed 4 stopped at a cycle boundary; last finished: seed=4 bug=19 B3 Multi-agent without RL: tests=30 valid=56.7% cov=75.0% detected
+[2026-12-01 14:23:19] seed 0: 55 cycles saved; checkpoint present
+[2026-12-01 14:23:19] seed 1: 50 cycles saved; checkpoint present
+[2026-12-01 14:23:19] seed 2: 52 cycles saved; checkpoint present
+[2026-12-01 14:23:19] seed 3: 53 cycles saved; checkpoint present
+[2026-12-01 14:23:19] seed 4: 52 cycles saved; checkpoint present
+[2026-12-01 14:23:19] backup written: /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/_backup/d4j_20261201_1423
+[2026-12-01 14:23:19] all seeds stopped; resume with: bash /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/d4j/resume.sh

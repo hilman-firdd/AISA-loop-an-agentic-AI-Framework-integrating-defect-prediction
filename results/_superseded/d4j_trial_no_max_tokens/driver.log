@@ -1,0 +1,18 @@
+[2026-11-29 10:54:18] project=Lang bugs=1-12 -> 11 active (dropped deprecated: 2)
+[2026-11-29 10:54:18] warmup=4 configs=[B2 FULL] seeds=[0] budget=10 dpa=metric model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j parallel=1
+[2026-11-29 10:54:19] seed 0: start (attempt 1)
+[2026-11-29 11:29:19] seed 0: FAILED rc=1 (tail of /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/d4j_trial/seed0/run.log below)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 707, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+[2026-11-29 11:29:19] seed 0: start (attempt 2)
+[2026-11-29 12:03:36] seed 0: FAILED rc=1 (tail of /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/d4j_trial/seed0/run.log below)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/lib/python3.12/socket.py", line 707, in readinto
+    return self._sock.recv_into(b)
+           ^^^^^^^^^^^^^^^^^^^^^^^
+TimeoutError: timed out
+[2026-11-29 12:03:36] not all seeds finished; /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/d4j_trial/Lang.jsonl NOT written (re-run this script to resume)
+[2026-11-29 12:03:36] finished (fail=1)

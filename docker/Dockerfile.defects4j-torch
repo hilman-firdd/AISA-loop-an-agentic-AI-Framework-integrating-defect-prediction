@@ -1,0 +1,12 @@
+# aisqa-d4j + PyTorch/transformers (CPU) + CodeBERT weights baked in, for --dpa code.
+# Build : docker build -f docker/Dockerfile.defects4j-torch -t aisqa-d4j-torch .
+# Versions pinned to the ones in the host .venv (requirements.txt resolved on 2026-11-29).
+FROM aisqa-d4j
+
+RUN /opt/venv/bin/pip install --no-cache-dir "torch==2.15.0" "transformers==5.24.1"
+
+# Download CodeBERT once at build time so experiment runs are offline and identical.
+ENV HF_HOME=/opt/hf
+RUN python -c "from transformers import AutoModel, AutoTokenizer; \
+n='microsoft/codebert-base'; AutoTokenizer.from_pretrained(n); AutoModel.from_pretrained(n); print('codebert ok')"
+ENV HF_HUB_OFFLINE=1 TRANSFORMERS_OFFLINE=1

@@ -1,0 +1,42 @@
+--- a/aisqa/runners/defects4j.py
++++ b/aisqa/runners/defects4j.py
+@@ -11,8 +11,10 @@
+ """
+ from __future__ import annotations
+ 
++import os
+ import re
+ import shutil
++import signal
+ import subprocess
+ import xml.etree.ElementTree as ET
+ from pathlib import Path
+@@ -25,10 +27,26 @@
+ 
+ 
+ def sh(args, cwd=None, timeout=1800):
+-    p = subprocess.run(args, cwd=cwd, capture_output=True, text=True, timeout=timeout)
+-    return p.returncode, p.stdout + "\n" + p.stderr
++    """Run a command and return (returncode, stdout + stderr).
+ 
++    On timeout the whole process group is killed (defects4j starts ant, which starts java: a
++    generated test stuck in an infinite loop would otherwise keep burning a core forever) and
++    (124, ...TIMEOUT...) is returned instead of raising, so one non-terminating test is just an
++    invalid test and cannot abort the seed."""
++    p = subprocess.Popen(args, cwd=cwd, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
++                         start_new_session=True)
++    try:
++        out, err = p.communicate(timeout=timeout)
++    except subprocess.TimeoutExpired:
++        try:
++            os.killpg(p.pid, signal.SIGKILL)
++        except ProcessLookupError:
++            pass
++        out, err = p.communicate()
++        return 124, f"{out}\n{err}\nTIMEOUT: command exceeded {timeout}s and was killed"
++    return p.returncode, out + "\n" + err
+ 
++
+ _JAVAC = re.compile(r"^\s*\[javac\] ?(.*)$")
+ 
+ 

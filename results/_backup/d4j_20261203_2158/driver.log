@@ -1,0 +1,84 @@
+[2026-11-29 15:41:49] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-11-29 15:41:49] warmup=10 configs=[B2 B3 A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=3
+[2026-11-29 15:41:49] seed 0: start (attempt 1)
+[2026-11-29 15:41:49] seed 1: start (attempt 1)
+[2026-11-29 15:41:49] seed 2: start (attempt 1)
+[2026-11-29 16:22:02] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-11-29 16:22:02] warmup=10 configs=[B2 B3 A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-11-29 16:22:02] seed 0: resume from checkpoint (attempt 1)
+[2026-11-29 16:22:02] seed 1: resume from checkpoint (attempt 1)
+[2026-11-29 16:22:02] seed 2: resume from checkpoint (attempt 1)
+[2026-11-29 16:22:02] seed 3: start (attempt 1)
+[2026-11-29 16:22:02] seed 4: start (attempt 1)
+[2026-11-30 13:40:51] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-11-30 13:40:51] warmup=10 configs=[B2 B3 A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-11-30 13:40:52] seed 0: resume from checkpoint (attempt 1)
+[2026-11-30 13:40:52] seed 1: resume from checkpoint (attempt 1)
+[2026-11-30 13:40:52] seed 2: resume from checkpoint (attempt 1)
+[2026-11-30 13:40:52] seed 3: resume from checkpoint (attempt 1)
+[2026-11-30 13:40:52] seed 4: resume from checkpoint (attempt 1)
+[2026-12-01 12:32:40] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-12-01 12:32:40] warmup=10 configs=[B2 B3 A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-12-01 12:32:41] seed 0: resume from checkpoint (attempt 1)
+[2026-12-01 12:32:41] seed 1: resume from checkpoint (attempt 1)
+[2026-12-01 12:32:41] seed 2: resume from checkpoint (attempt 1)
+[2026-12-01 12:32:41] seed 3: resume from checkpoint (attempt 1)
+[2026-12-01 12:32:41] seed 4: resume from checkpoint (attempt 1)
+[2026-12-01 18:22:16] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-12-01 18:22:16] warmup=10 configs=[B2 B3 A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-12-01 18:22:16] seed 0: resume from checkpoint (attempt 1)
+[2026-12-01 18:22:16] seed 1: resume from checkpoint (attempt 1)
+[2026-12-01 18:22:16] seed 2: resume from checkpoint (attempt 1)
+[2026-12-01 18:22:16] seed 3: resume from checkpoint (attempt 1)
+[2026-12-01 18:22:16] seed 4: resume from checkpoint (attempt 1)
+[2026-12-02 10:52:49] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-12-02 10:52:49] warmup=10 configs=[B2 B3 A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-12-02 10:52:50] seed 0: resume from checkpoint (attempt 1)
+[2026-12-02 10:52:50] seed 1: resume from checkpoint (attempt 1)
+[2026-12-02 10:52:50] seed 2: resume from checkpoint (attempt 1)
+[2026-12-02 10:52:50] seed 3: resume from checkpoint (attempt 1)
+[2026-12-02 10:52:50] seed 4: resume from checkpoint (attempt 1)
+[2026-12-02 13:45:54] seed 3: FAILED rc=1 (tail of /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/d4j/seed3/run.log below)
+  File "/usr/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/usr/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['defects4j', 'test', '-w', '/tmp/aisqa_d4j/Lang_12/buggy', '-t', 'org.apache.commons.lang3.AisqaGenTest1601::testGenerated']' timed out after 900 seconds
+[2026-12-02 13:47:05] seed 3: resume from checkpoint (attempt 2)
+[2026-12-02 14:34:52] seed 2: FAILED rc=1 (tail of /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/d4j/seed2/run.log below)
+  File "/usr/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/usr/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['defects4j', 'test', '-w', '/tmp/aisqa_d4j/Lang_12/buggy', '-t', 'org.apache.commons.lang3.AisqaGenTest1629::testGenerated']' timed out after 900 seconds
+[2026-12-02 14:35:58] seed 2: resume from checkpoint (attempt 2)
+[2026-12-02 15:20:25] seed 0: FAILED rc=1 (tail of /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/d4j/seed0/run.log below)
+  File "/usr/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/usr/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['defects4j', 'test', '-w', '/tmp/aisqa_d4j/Lang_11/buggy', '-t', 'org.apache.commons.lang3.AisqaGenTest1707::testGenerated']' timed out after 900 seconds
+[2026-12-02 15:21:31] seed 0: resume from checkpoint (attempt 2)
+[2026-12-02 18:01:24] seed 1: FAILED rc=137 (tail of /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/d4j/seed1/run.log below)
+  File "/usr/lib/python3.12/subprocess.py", line 2116, in _communicate
+    self._check_timeout(endtime, orig_timeout, stdout, stderr)
+  File "/usr/lib/python3.12/subprocess.py", line 1253, in _check_timeout
+    raise TimeoutExpired(
+subprocess.TimeoutExpired: Command '['defects4j', 'test', '-w', '/tmp/aisqa_d4j/Lang_12/buggy', '-t', 'org.apache.commons.lang3.AisqaGenTest1648::testGenerated']' timed out after 900 seconds
+[2026-12-02 18:02:33] seed 1: resume from checkpoint (attempt 2)
+[2026-12-02 21:05:19] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-12-02 21:05:19] warmup=10 configs=[B2 B3 A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-12-02 21:05:19] WARNING: code differs from the original run_manifest.json (code_sha256_16=8beac00c1c16283f)
+[2026-12-02 21:05:19] seed 0: resume from checkpoint (attempt 1)
+[2026-12-02 21:05:19] seed 1: resume from checkpoint (attempt 1)
+[2026-12-02 21:05:19] seed 2: resume from checkpoint (attempt 1)
+[2026-12-02 21:05:19] seed 3: resume from checkpoint (attempt 1)
+[2026-12-02 21:05:19] seed 4: resume from checkpoint (attempt 1)
+[2026-12-03 21:47:33] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-12-03 21:47:33] warmup=10 configs=[B2 B3 A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-12-03 21:47:34] WARNING: code differs from the original run_manifest.json (code_sha256_16=8beac00c1c16283f)
+[2026-12-03 21:47:34] seed 0: resume from checkpoint (attempt 1)
+[2026-12-03 21:47:34] seed 1: resume from checkpoint (attempt 1)
+[2026-12-03 21:47:34] seed 2: resume from checkpoint (attempt 1)
+[2026-12-03 21:47:34] seed 3: resume from checkpoint (attempt 1)
+[2026-12-03 21:47:34] seed 4: resume from checkpoint (attempt 1)

@@ -1,0 +1,43 @@
+--- a/aisqa/runners/defects4j.py
++++ b/aisqa/runners/defects4j.py
+@@ -29,6 +29,22 @@
+     return p.returncode, p.stdout + "\n" + p.stderr
+ 
+ 
++_JAVAC = re.compile(r"^\s*\[javac\] ?(.*)$")
++
++
++def diagnostics(out: str, limit: int = 4000) -> str:
++    """The javac diagnostics of a failed `defects4j compile`/`test`, without the ant/defects4j
++    boilerplate (step banner, executed command, buildfile, -source/-target option warnings)
++    that precedes them: ~1.1k chars that would otherwise fill the feedback budget the loop
++    gives the TGA (message[:300] / [:1500]). Falls back to the raw tail if there is no error."""
++    lines = [m.group(1) for m in map(_JAVAC.match, out.splitlines()) if m]
++    first = next((i for i, l in enumerate(lines) if re.search(r"\berror:", l)), None)
++    if first is None:
++        return out[-limit:]
++    lines = [re.sub(r"^/\S*/([^/\s]+\.java):", r"\1:", l) for l in lines[first:]]
++    return "\n".join(lines)[:limit]
++
++
+ class Defects4JRunner(Runner):
+     def __init__(self, project: str, bug_id: int, workdir: str | Path, reruns: int = 5,
+                  rerun_passing: bool = False, include_relevant: bool = False,
+@@ -116,7 +132,7 @@
+         path.write_text(code)
+         rc, out = sh([D4J, "compile", "-w", str(wd)])
+         if rc:
+-            return "invalid", out[-4000:], path
++            return "invalid", diagnostics(out), path
+         statuses, msg = [], ""
+         n = 1 + (self.reruns - 1 if self.reruns > 1 else 0)
+         for i in range(n):
+@@ -125,7 +141,7 @@
+             rc, out = sh([D4J, "test", "-w", str(wd), "-t", f"{fqcn}::testGenerated"], timeout=900)
+             failed = ft.exists() and ft.read_text().strip() != ""
+             if rc and not failed:
+-                return "invalid", out[-4000:], path
++                return "invalid", diagnostics(out), path
+             statuses.append(failed)
+             if failed:
+                 msg = ft.read_text()[:4000]

@@ -1,0 +1,7 @@
+seed=0 bug=8 B2 Single-shot LLM: tests=10 valid=0.0% cov=0.0% detected=False
+seed=0 bug=8 AISQA-Loop: tests=10 valid=0.0% cov=0.0% detected=False
+seed=0 bug=7 B2 Single-shot LLM: tests=10 valid=80.0% cov=14.9% detected=False
+seed=0 bug=7 AISQA-Loop: tests=10 valid=0.0% cov=0.0% detected=False
+seed=0 bug=6 B2 Single-shot LLM: tests=10 valid=10.0% cov=3.6% detected=False
+seed=0 bug=6 AISQA-Loop: tests=10 valid=0.0% cov=0.0% detected=False
+seed=0 bug=5 B2 Single-shot LLM: tests=10 valid=100.0% cov=100.0% detected=False

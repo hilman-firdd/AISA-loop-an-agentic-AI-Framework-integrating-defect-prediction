@@ -1,0 +1,19 @@
+[2026-11-29 15:41:49] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-11-29 15:41:49] warmup=10 configs=[B2 B3 A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=3
+[2026-11-29 15:41:49] seed 0: start (attempt 1)
+[2026-11-29 15:41:49] seed 1: start (attempt 1)
+[2026-11-29 15:41:49] seed 2: start (attempt 1)
+[2026-11-29 16:22:02] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-11-29 16:22:02] warmup=10 configs=[B2 B3 A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-11-29 16:22:02] seed 0: resume from checkpoint (attempt 1)
+[2026-11-29 16:22:02] seed 1: resume from checkpoint (attempt 1)
+[2026-11-29 16:22:02] seed 2: resume from checkpoint (attempt 1)
+[2026-11-29 16:22:02] seed 3: start (attempt 1)
+[2026-11-29 16:22:02] seed 4: start (attempt 1)
+[2026-11-30 13:40:51] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-11-30 13:40:51] warmup=10 configs=[B2 B3 A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-11-30 13:40:52] seed 0: resume from checkpoint (attempt 1)
+[2026-11-30 13:40:52] seed 1: resume from checkpoint (attempt 1)
+[2026-11-30 13:40:52] seed 2: resume from checkpoint (attempt 1)
+[2026-11-30 13:40:52] seed 3: resume from checkpoint (attempt 1)
+[2026-11-30 13:40:52] seed 4: resume from checkpoint (attempt 1)
