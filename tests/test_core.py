@@ -215,6 +215,23 @@ def test_loop_end_to_end():
         assert 0 <= res.coverage <= 100 and res.llm_calls == res.n_tests
 
 
+def test_matched_warmup_clones_are_identical_and_independent():
+    sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "experiments"))
+    from common import clone_dpa, code_hash
+    r = SimulatedRunner(seed=1)
+    ms, y = r.methods(), [int(m.id in r.ground_truth()) for m in r.methods()]
+    base = OnlineMetricDPA(online=True, seed=0)
+    base.fit(ms, y)
+    a, b = clone_dpa(base, online=False), clone_dpa(base, online=True)
+    sa, sb, s0 = a.score(ms), b.score(ms), base.score(ms)
+    assert sa == sb == s0                      # identical state before any update
+    assert a.online is False and b.online is True
+    assert b.update(ms[:5], [1] * 5) and not a.update(ms[:5], [1] * 5)
+    assert a.score(ms) == s0 and b.score(ms) != s0   # clones are independent
+    assert base.score(ms) == s0
+    assert len(code_hash()) == 16
+
+
 if __name__ == "__main__":
     for name, fn in list(globals().items()):
         if name.startswith("test_"):

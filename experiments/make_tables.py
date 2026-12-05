@@ -30,7 +30,7 @@ def promise_tables(d: Path) -> str:
                    f"{s['modules']:,} modules, {s['defect_rate_pct']:.1f}\\% defective & RQ1a\\\\")
     folds = pd.concat(pd.read_csv(p) for p in sorted(d.glob("folds_*.csv")))
     tests = pd.read_csv(d / "stat_tests.csv")
-    out.append("% --- Table RQ1a: mean (SD) over 10x10 CV; +/- = baseline MCC significantly higher/lower than DPA (Holm p<0.05)")
+    out.append("% --- Table RQ1a: mean (SD) over 10x10 CV; no significance markers (dependent folds; see nasa_corrected_t.py)")
     order = ["DPA metric variant", "Logistic regression", "Naive Bayes", "Random forest"]
     for name in ["JM1", "KC1", "PC1"]:
         g = folds[folds.dataset == name]
@@ -39,47 +39,20 @@ def promise_tables(d: Path) -> str:
         for i, m in enumerate(order):
             h = g[g.model == m]
             cells = [f"{h[c].mean():.3f} ({h[c].std():.3f})" for c in ["accuracy", "recall", "fpr", "mcc", "auc"]]
-            star = ""
-            if m != order[0]:
-                t = tests[(tests.dataset == name) & (tests.metric == "mcc") & (tests.baseline == m)]
-                if len(t) and t.p_holm.iloc[0] < 0.05:
-                    # + : baseline MCC significantly higher than DPA; - : significantly lower
-                    star = "$^{+}$" if t.baseline_mean.iloc[0] > t.dpa_mean.iloc[0] else "$^{-}$"
+            star = ""   # no fold-level significance markers: folds are dependent (see nasa_corrected_t.py)
             out.append(f"{name if i == 0 else ''} & {m}{star} & " + " & ".join(cells) + "\\\\")
         out.append("\\hline")
     return "\n".join(out)
 
 
 def d4j_tables(d: Path) -> str:
-    recs = [r for p in d.glob("*.jsonl") for r in read_jsonl(p)]
-    if not recs:
+    """Delegates to analyze_d4j.py (bug-level pairing, Holm over the reference arms of each table);
+    the full statistics are written to <results>/d4j_analysis/. The earlier median-over-seeds,
+    135-pair version of this function was replaced because it did not match the manuscript."""
+    if not list(d.glob("*.jsonl")):
         return ""
-    out = ["% --- Table RQ1b (Defects4J, median over seeds of the per-bug mean)"]
-    pred = pd.DataFrame([r for r in recs if r["rq"] == "RQ1b"])
-    if not pred.empty:
-        g = pred.groupby(["config", "seed"])[["accuracy", "recall", "fpr", "mcc"]].mean()
-        for cfg, h in g.groupby(level=0):
-            out.append(f"Defects4J & {cfg} & " + " & ".join(f3(h[c].median()) for c in
-                                                         ["accuracy", "recall", "fpr", "mcc"]) + "\\\\")
-    gen = pd.DataFrame([r for r in recs if r["rq"] == "RQ2"])
-    if not gen.empty:
-        out.append("% --- Table RQ2")
-        gen["valid_per_hour"] = gen.apply(
-            lambda r: sum(o != "invalid" for o in r["outcomes"]) / max(r["wall_time_s"] / 3600, 1e-9), axis=1)
-        agg = gen.groupby(["config", "seed"]).agg(valid=("valid_ratio", "mean"), cov=("coverage", "mean"),
-                                                   bugs=("defect_detected", "sum"),
-                                                   vph=("valid_per_hour", "mean"))
-        for cfg, h in agg.groupby(level=0):
-            out.append(f"{cfg} & {f1(h.valid.median())} & {f1(h['cov'].median())} & "
-                       f"{int(h.bugs.median())} & {f1(h.vph.median())}\\\\")
-        # H2: coverage FULL vs B2, paired by (bug, seed)
-        piv = gen.pivot_table(index=["bug", "seed"], columns="config", values="coverage")
-        if {"AISQA-Loop", "B2 Single-shot LLM"} <= set(piv.columns):
-            a, b = piv["AISQA-Loop"].dropna(), piv["B2 Single-shot LLM"].dropna()
-            idx = a.index.intersection(b.index)
-            out.append(f"% H2: diff={a[idx].mean() - b[idx].mean():.2f} pp, Wilcoxon p="
-                       f"{st.wilcoxon_paired(a[idx], b[idx]):.4g}, A12={st.a12(a[idx], b[idx]):.3f}")
-    return "\n".join(out)
+    import analyze_d4j
+    return analyze_d4j.main(["--results", str(d), "--out", str(d.parent / "d4j_analysis")], quiet=True)
 
 
 def ms_tables(d: Path) -> str:

@@ -11,6 +11,35 @@ sys.path.insert(0, str(ROOT))
 from aisqa.metrics import classification_metrics  # noqa: E402
 
 
+def code_hash() -> str:
+    """16-hex hash of all Python sources (aisqa/ and experiments/): stored in every cycle record so that
+    pooled results can be mapped to the exact code that produced them (audit finding 5)."""
+    import hashlib
+    h = hashlib.sha256()
+    for f in sorted(list((ROOT / "aisqa").rglob("*.py")) + list((ROOT / "experiments").glob("*.py"))):
+        h.update(f.relative_to(ROOT).as_posix().encode())
+        h.update(f.read_bytes())
+    return h.hexdigest()[:16]
+
+
+def clone_dpa(base, online: bool):
+    """Independent copy of a fitted DPA (weights, vocabulary, replay buffer) with its own online flag.
+    The frozen, shared CodeBERT model is re-attached instead of being copied."""
+    import copy
+    bert = getattr(base, "bert", None)
+    if bert is not None:
+        base.bert = None
+    try:
+        c = copy.deepcopy(base)
+    finally:
+        if bert is not None:
+            base.bert = bert
+    if bert is not None:
+        c.bert = bert
+    c.online = online
+    return c
+
+
 def make_dpa(kind: str, online: bool, seed: int):
     if kind == "code":
         from aisqa.dpa.code_dpa import CodeDPA

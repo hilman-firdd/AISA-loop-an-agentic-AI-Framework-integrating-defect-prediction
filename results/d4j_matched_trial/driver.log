@@ -1,0 +1,6 @@
+[2026-12-05 22:24:31] project=Lang bugs=1-12 -> 11 active (dropped deprecated: 2)
+[2026-12-05 22:24:31] warmup=4 configs=[A1 A2 FULL] seeds=[0] budget=10 dpa=metric model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j parallel=1
+[2026-12-05 22:24:31] seed 0: start (attempt 1)
+[2026-12-06 01:29:32] seed 0: done
+[2026-12-06 01:29:32] merged       49 records into /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/d4j_matched_trial/Lang.jsonl
+[2026-12-06 01:29:32] finished (fail=0)

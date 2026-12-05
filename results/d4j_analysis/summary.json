@@ -1,0 +1,84 @@
+{
+  "H2": {
+    "n": 27,
+    "mean": 5.426061787307821,
+    "median": 0.015255530129671513,
+    "wins": 14,
+    "losses": 13,
+    "top3": {
+      "17": 52.5,
+      "6": 60.71,
+      "4": 95.65
+    },
+    "mean_without_max": 1.9558267055487564,
+    "p_holm": 0.9697986669793952,
+    "bootstrap95": [
+      -3.4313520103873056,
+      16.038689565971115
+    ]
+  },
+  "control_A1_vs_B5": [
+    {
+      "metric": "auc",
+      "ref": "A1 Without online update",
+      "other": "B5 Offline DPA",
+      "n": 23,
+      "mean_ref": 0.646096135066394,
+      "mean_other": 0.4732772424673275,
+      "mean_diff": 0.17281889259906666,
+      "median_diff": 0.18991228070175437,
+      "p_raw": 0.0005249218722406803,
+      "wins": 17,
+      "losses": 6,
+      "ties": 0,
+      "a12_marginal": 0.6984877126654064,
+      "p_holm": 0.0005249218722406803
+    },
+    {
+      "metric": "accuracy",
+      "ref": "A1 Without online update",
+      "other": "B5 Offline DPA",
+      "n": 27,
+      "mean_ref": 0.5834547767558452,
+      "mean_other": 0.7035826606408995,
+      "mean_diff": -0.12012788388505452,
+      "median_diff": -0.15416666666666656,
+      "p_raw": 0.0033678459766862505,
+      "wins": 3,
+      "losses": 24,
+      "ties": 0,
+      "a12_marginal": 0.13168724279835392,
+      "p_holm": 0.0033678459766862505
+    }
+  ],
+  "exposure": {
+    "retrain_steps_full": 1,
+    "total_steps_full": 4050,
+    "detections_full": 1,
+    "runs_full": 135,
+    "calls": {
+      "A1 Without online update": 4050,
+      "A2 Without execution feedback": 4044,
+      "AISQA-Loop": 4049,
+      "B2 Single-shot LLM": 4050,
+      "B3 Multi-agent without RL": 4050
+    },
+    "tokens_rel_to_B2": {
+      "A1 Without online update": 1.8,
+      "A2 Without execution feedback": 1.45,
+      "AISQA-Loop": 1.81,
+      "B2 Single-shot LLM": 1.0,
+      "B3 Multi-agent without RL": 1.45
+    },
+    "summed_cycle_hours": {
+      "A1 Without online update": 106.2,
+      "A2 Without execution feedback": 91.2,
+      "AISQA-Loop": 105.23,
+      "B2 Single-shot LLM": 75.84,
+      "B3 Multi-agent without RL": 95.09
+    },
+    "auc_defined_bugs": 23,
+    "flaky_total": 4,
+    "constant_prediction_series": 11
+  }
+}

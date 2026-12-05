@@ -17,7 +17,7 @@ from __future__ import annotations
 import argparse
 from pathlib import Path
 
-from common import JsonlWriter, make_dpa, prediction_metrics  # (puts the repo root on sys.path)
+from common import code_hash, clone_dpa, JsonlWriter, make_dpa, prediction_metrics  # (puts the repo root on sys.path)
 
 import checkpoint
 
@@ -55,6 +55,12 @@ def main():
     ap.add_argument("--workdir", default="/tmp/aisqa_d4j")
     ap.add_argument("--out", default="results/d4j")
     ap.add_argument("--keep-checkouts", action="store_true")
+    ap.add_argument("--matched-warmup", action="store_true",
+                    help="fit ONE DPA per seed on the warm-up bugs and give every arm (B5, A1, A2, FULL) an "
+                         "independent copy, so arms start from the same model state (default: each arm "
+                         "fits its own DPA, as in the archived 2026-11/12 runs)")
+    ap.add_argument("--save-scores", action="store_true",
+                    help="write method-level risk scores before each cycle to risk_scores.jsonl")
     ap.add_argument("--resume", action="store_true",
                     help="continue from <out>/checkpoint.pkl (bug-level; see checkpoint.py)")
     args = ap.parse_args()
@@ -68,6 +74,8 @@ def main():
         print(f"resuming seed={ck['seed']} at eval bug #{ck['next_bug']} config #{ck['next_cfg']}",
               flush=True)
     write = JsonlWriter(jsonl)
+    chash = code_hash()
+    write_scores = JsonlWriter(out / "risk_scores.jsonl") if args.save_scores else None
     bugs = parse_bugs(args.bugs, args.order)
     warm, evalb = bugs[: args.warmup], bugs[args.warmup:]
 
@@ -79,8 +87,11 @@ def main():
             start, start_cfg = ck["next_bug"], ck["next_cfg"]
         else:
             # one DPA per configuration that uses it; B5 = offline copy of the DPA
-            dpas = {k: make_dpa(args.dpa, online=(k in ("FULL", "A2")), seed=seed)
-                    for k in args.configs + ["B5"] if k not in ("B2", "B3")}
+            keys = [k for k in args.configs + ["B5"] if k not in ("B2", "B3")]
+            if args.matched_warmup:
+                base = make_dpa(args.dpa, online=True, seed=seed)
+            else:
+                dpas = {k: make_dpa(args.dpa, online=(k in ("FULL", "A2")), seed=seed) for k in keys}
             coords = {k: make_coordinator(make_config(k), seed) for k in args.configs}
             wm, wl = [], []
             for b in warm:
@@ -90,8 +101,12 @@ def main():
                 wl += [int(m.id in truth) for m in r.methods()]
                 if not args.keep_checkouts:
                     r.cleanup()
-            for d in dpas.values():
-                d.fit(wm, wl)
+            if args.matched_warmup:
+                base.fit(wm, wl)
+                dpas = {k: clone_dpa(base, online=(k in ("FULL", "A2"))) for k in keys}
+            else:
+                for d in dpas.values():
+                    d.fit(wm, wl)
             start, start_cfg = 0, 0
             checkpoint.save(ck_path, seed=seed, next_bug=0, next_cfg=0, jsonl=jsonl, dpas=dpas,
                             coords=coords)
@@ -104,9 +119,11 @@ def main():
             truth = runner.ground_truth()
             # B5 offline DPA: prediction only
             if first_cfg == 0:      # (already written if resuming inside this bug)
+                b5 = dpas["B5"].score(runner.methods())
+                if write_scores is not None:
+                    write_scores({"bug": b, "seed": seed, "config": "B5 Offline DPA", "risk": b5})
                 write({"rq": "RQ1b", "project": args.project, "bug": b, "seed": seed,
-                       "config": "B5 Offline DPA",
-                       **prediction_metrics(dpas["B5"].score(runner.methods()), truth)})
+                       "config": "B5 Offline DPA", "code_hash": chash, **prediction_metrics(b5, truth)})
             for ci, key in enumerate(args.configs):
                 if ci < first_cfg:
                     continue
@@ -115,12 +132,15 @@ def main():
                 tga = TestGenerationAgent(llm, use_feedback=cfg.exec_feedback)
                 res = run_cycle(runner, cfg, tga, dpas.get(key), coords[key])
                 rec = {"rq": "RQ2", "project": args.project, "bug": b, "seed": seed,
-                       **res.to_dict(), "llm_model": llm.model, "llm_usage": llm.usage()}
+                       **res.to_dict(), "llm_model": llm.model, "llm_usage": llm.usage(),
+                       "code_hash": chash, "matched_warmup": bool(args.matched_warmup)}
+                if write_scores is not None:
+                    write_scores({"bug": b, "seed": seed, "config": cfg.name, "risk": res.risk_before})
                 rec.pop("risk_before")
                 write(rec)
                 if cfg.use_dpa:
                     write({"rq": "RQ1b", "project": args.project, "bug": b, "seed": seed,
-                           "config": cfg.name, **prediction_metrics(res.risk_before, truth)})
+                           "config": cfg.name, "code_hash": chash, **prediction_metrics(res.risk_before, truth)})
                 print(f"seed={seed} bug={b} {cfg.name}: tests={res.n_tests} "
                       f"valid={res.valid_ratio:.1f}% cov={res.coverage:.1f}% "
                       f"detected={res.defect_detected}", flush=True)
