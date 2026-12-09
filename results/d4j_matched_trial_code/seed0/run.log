@@ -1,5 +1,0 @@
-Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 63695.55it/s]
-seed=0 bug=3 A1 Without online update: tests=4 valid=75.0% cov=15.5% detected=False
-seed=0 bug=3 AISQA-Loop: tests=4 valid=75.0% cov=15.5% detected=False
-seed=0 bug=1 A1 Without online update: tests=4 valid=100.0% cov=12.1% detected=False
-seed=0 bug=1 AISQA-Loop: tests=4 valid=100.0% cov=12.1% detected=False

@@ -9,7 +9,7 @@ baris tabel LaTeX untuk mengganti penanda `[XX]` di `main.tex`.
 | RQ | Skrip | Kebutuhan | Status |
 |---|---|---|---|
 | RQ1a (PROMISE/NASA MDP) | `experiments/rq1_promise.py` | numpy, pandas, scipy, scikit-learn | **Sudah dijalankan**, hasil di `results/rq1/` |
-| RQ1b + RQ2 (Defects4J) | `experiments/run_defects4j.py` | Defects4J, Java 11, API LLM, PyTorch + CodeBERT (atau `--dpa metric`) | **Sudah dijalankan** (Lang, 5 seed × 27 bug × 5 konfigurasi = 675 siklus; LLM lokal qwen2.5-coder:7b, DPA kode), hasil di `results/d4j/Lang.jsonl`, tabel di `results/tables.tex`. Baca bagian 5 sebelum melaporkan. |
+| RQ1b + RQ2 (Defects4J) | `experiments/run_defects4j.py` | Defects4J, Java 11, API LLM, PyTorch + CodeBERT (atau `--dpa metric`) | **Sudah dijalankan** (Lang; LLM lokal qwen2.5-coder:7b, DPA kode). Run yang dilaporkan: `results/d4j_matched` (B5, A1, A2, FULL; 5 seed × 27 bug; `--matched-warmup --save-scores`; 6–9 Des 2026; satu `code_hash` 5cbbb0c81c5ccd0c; 6 kali resume) ditambah B2 dan B3 dari `results/d4j`. Gabungannya ada di `results/d4j_combined`, hasil analisisnya di `results/d4j_matched_analysis` (`experiments/analyze_d4j.py`). `results/d4j` (tiap arm men-fit DPA sendiri) bersifat eksploratif; tabel lamanya di `results/tables.tex`. Baca bagian 5 sebelum melaporkan. |
 | RQ3 + RQ4 (mikroservis) | `experiments/run_microservices.py` | repositori sistem, Maven + JaCoCo, API LLM | Perlu dijalankan di mesin Anda |
 | Uji asap (*smoke test*) | `experiments/run_simulated.py`, `tests/test_core.py` | numpy, scikit-learn | Lulus. **Angka sintetis, jangan dilaporkan.** |
 
@@ -91,18 +91,63 @@ nilai p dan ukuran efek untuk paragraf hasil.
 
 ## 5. Threats to validity: catatan run Defects4J
 
-Catatan ini berasal dari run penuh Defects4J yang dimulai 29 Nov 2026 dan selesai 5 Des 2026 pukul 18:43
-(pengaturan lengkap di `results/d4j/run_manifest.json`). **Angka run di bawah adalah angka akhir**, dihitung
-dari `results/d4j/Lang.jsonl`: 1.215 record (675 RQ2 dan 540 RQ1b), 5 seed × 27 bug × 5 konfigurasi, tanpa
-duplikat. Angka yang berasal dari diagnosis terpisah (butir *dead ReLU* dan selisih bobot DPA) tidak dihitung
-ulang untuk run akhir dan diberi tanda. Perbaikan implementasi yang dilakukan sebelum dan selama run dicatat
-di `patches/README.md` (0001–0007; 0004–0007 diterapkan setelah hash kode di manifest dibuat).
-Run dihentikan dan dilanjutkan beberapa kali lewat checkpoint (lihat `run_manifest_resume_*.json`); siklus
-yang terpotong diulang dari awal, dan tidak ada record ganda di berkas akhir.
+Ada dua run Defects4J (Lang, LLM lokal qwen2.5-coder:7b, DPA kode).
+
+**Run yang dilaporkan: `results/d4j_matched`.** Konfigurasi B5, A1, A2 dan FULL; 5 seed × 27 bug; dijalankan
+dengan `--matched-warmup --save-scores` (satu DPA di-fit per seed, lalu B5/A1/A2/FULL memakai salinan
+independen sehingga semua arm mulai dari keadaan model yang sama), 6–9 Des 2026 (pengaturan lengkap di
+`results/d4j_matched/run_manifest.json`). Run dihentikan dan dilanjutkan 6 kali lewat checkpoint
+(`run_manifest_resume_*.json`); siklus yang terpotong diulang dari awal. Seluruh 945 record membawa satu
+`code_hash`, 5cbbb0c81c5ccd0c, dan tidak ada patch yang diterapkan selama run. Baseline B2 dan B3 diambil dari
+`results/d4j` (270 record). Gabungannya ada di `results/d4j_combined` (1.215 record) dan analisisnya di
+`results/d4j_matched_analysis/` (`stat_tests.csv`, `summary.json`, `tables_d4j.tex`), dibuat dengan
+`python experiments/analyze_d4j.py --results results/d4j_combined --out results/d4j_matched_analysis`.
+
+**Run eksploratif: `results/d4j`** (29 Nov–5 Des 2026 pukul 18:43; pengaturan di `results/d4j/run_manifest.json`).
+Di run ini tiap arm men-fit DPA-nya sendiri. Kontrol A1 vs B5 (keduanya DPA offline yang sama, di-fit terpisah)
+menunjukkan selisih AUC 0,173 (17 bug naik, 6 turun, p mentah = 0,0005; dihitung ulang dengan
+`analyze_d4j.py`, lihat juga `RERUN_PLAN.md`). Variasi *warm-start* saja sudah sebesar perbedaan antar-arm
+mana pun, sehingga efek online update tidak bisa dibaca dari run ini. Itulah alasan `--matched-warmup`
+dibuat. Pada run matched kontrol yang sama memberi selisih 0 (AUC 23 bug dan akurasi 27 bug seluruhnya seri;
+`control_A1_vs_B5` di `summary.json`). Run eksploratif berisi 1.215 record (675 RQ2 dan 540 RQ1b),
+5 seed × 27 bug × 5 konfigurasi, tanpa duplikat. Perbaikan implementasi yang dilakukan sebelum dan selama run
+dicatat di `patches/README.md` (0001–0007; 0004–0007 diterapkan setelah hash kode di manifest dibuat).
+Run ini juga dihentikan dan dilanjutkan beberapa kali lewat checkpoint; tidak ada record ganda di berkas akhir.
+Butir di bawah yang berasal dari run ini diberi tanda *(eksploratif)*. Angka dari diagnosis terpisah (butir
+*dead ReLU* dan selisih bobot DPA) tidak dihitung ulang untuk run akhir dan diberi tanda.
+
+**Dua hash kode yang berbeda.** `code_sha256_16` di `run_manifest.json` (nilai `ab9e59366cba8d31`) dihitung
+oleh `scripts/run_d4j_docker.sh` pada saat launcher berjalan: `shasum` dari daftar `shasum` semua `.py` di
+`aisqa/` dan `experiments/`. Nilai ini hanya dipakai untuk peringatan saat resume. `code_hash` di tiap record
+(nilai `5cbbb0c81c5ccd0c`) dihitung oleh `experiments/common.py::code_hash()`: SHA-256 dari path dan isi
+semua `.py` di `aisqa/` dan `experiments/*.py`. Algoritmanya berbeda, jadi nilainya berbeda walaupun kodenya
+sama (menghitung ulang rumus launcher pada kode saat ini memberi `ab9e59366cba8d31` lagi). Untuk memetakan
+record ke kode, pakai `code_hash`.
+
+**B2 dan B3 tidak punya `code_hash`.** Keduanya berasal dari `results/d4j`, yang dibuat sebelum field itu ada.
+Kode `aisqa/` tidak berubah antara commit c12feeb (snapshot run eksploratif) dan HEAD
+(`git diff c12feeb HEAD -- aisqa` kosong). Folder `experiments/` berubah (lima berkas `.py`: `analyze_d4j.py`,
+`common.py`, `make_tables.py`, `nasa_corrected_t.py`, `run_defects4j.py`; di driver berupa flag baru yang
+nonaktif secara bawaan serta pencatatan `code_hash`), sehingga 5cbbb0c81c5ccd0c tidak identik dengan kode yang
+menghasilkan B2 dan B3. B2 dan B3 juga berasal dari run yang berbeda dari B5/A1/A2/FULL, jadi perbandingan
+FULL dengan keduanya tidak berpasangan dalam satu run.
+
+**Hasil run matched** (`results/d4j_matched_analysis/`; semua angka dari `stat_tests.csv` dan `summary.json`)
+
+- **AUC DPA sekitar 0,48 pada semua arm.** AUC rata-rata per bug (23 dari 27 bug terdefinisi): B5, A1 dan
+  AISQA-Loop 0,4832, A2 0,4767. Selisih AISQA-Loop dikurangi B5 adalah 0 (seluruh 23 bug seri; p Holm = 1,0).
+- **Prediksi konstan pada seed 1 dan 2 di semua arm.** Recall dan FPR bernilai 0 pada kedua seed itu untuk
+  B5, A1, A2 dan AISQA-Loop: 8 dari 20 seri konfigurasi × seed (`constant_prediction_series`).
+- **Online update hampir tidak aktif.** AISQA-Loop hanya melakukan 1 *retrain* dari 4.050 langkah (Lang-12,
+  seed 3; `retrain_steps_full` dan `total_steps_full`). Akibatnya A1 dan AISQA-Loop hampir identik pada metrik
+  prediksi (akurasi 0,6645 vs 0,6661; 24 dari 27 bug seri).
+- **H1 dan H2 tidak terpenuhi.** Cakupan AISQA-Loop 36,1 vs B2 33,9 (selisih +2,16 pp; median selisih 0,22;
+  14 bug menang, 13 kalah; p Holm = 1,0; bootstrap 95% [−5,88; 11,38]). Tanpa bug dengan selisih terbesar rata-rata
+  selisihnya −0,66. Deteksi terkonfirmasi AISQA-Loop: 1 dari 135 siklus.
 
 **Validitas internal**
 
-- **DPA bisa kolaps menjadi skor konstan.** Pada seed 0, DPA konfigurasi A2 memberi skor 0,617 untuk semua
+- **DPA bisa kolaps menjadi skor konstan** *(eksploratif)*. Pada seed 0, DPA konfigurasi A2 memberi skor 0,617 untuk semua
   method. Pada method yang diperiksa, 0 dari 128 unit ReLU di *head* aktif (*dead ReLU*). Pelatihan ulang
   dari nol dengan seed yang sama juga kolaps, jadi penyebabnya ada di pelatihan, bukan di checkpoint/resume.
   Dugaan pemicunya adalah data *warm-up* yang sangat timpang: 15 method defektif dari 1.115 (1,3%), sehingga
@@ -110,7 +155,7 @@ yang terpotong diulang dari awal, dan tidak ada record ganda di berkas akhir.
   praktis tidak berfungsi. (Diagnosis terpisah pada seed 0; jumlah DPA yang kolaps per konfigurasi dan seed
   tidak dihitung ulang untuk run akhir karena skor DPA tidak disimpan di `Lang.jsonl`. Pakai MCC = 0 di
   bawah sebagai penanda tidak langsung.)
-- **Prediksi DPA hampir acak pada ambang 0,5.** MCC bernilai tepat 0 pada **364 dari 540 record RQ1b
+- **Prediksi DPA hampir acak pada ambang 0,5** *(eksploratif)*. MCC bernilai tepat 0 pada **364 dari 540 record RQ1b
   (67%)**: A1 59/135, A2 79/135, AISQA-Loop 91/135, dan B5 (DPA offline) **135/135**. DPA umumnya memprediksi
   semua method negatif atau semua positif. MCC rata-rata per konfigurasi hanya 0,047 (A1), −0,020 (A2),
   0,034 (AISQA-Loop) dan 0,000 (B5). AUC (dihitung pada 115 dari 135 record per konfigurasi) rata-rata 0,646
@@ -133,25 +178,25 @@ yang terpotong diulang dari awal, dan tidak ada record ganda di berkas akhir.
 
 **Validitas konstruk**
 
-- **Valid ratio tidak setara antarkonfigurasi.** Porsi langkah yang dipakai untuk *repair*: A1 48,3%,
+- **Valid ratio tidak setara antarkonfigurasi** *(eksploratif)*. Porsi langkah yang dipakai untuk *repair*: A1 48,3%,
   A2 44,1%, AISQA-Loop 51,0%, B3 29,1% dan B2 0% (dihitung dari `action_freq`). Setiap perbaikan yang tetap
   gagal dihitung sebagai tes invalid tambahan, sehingga valid ratio konfigurasi dengan repair lebih rendah
   secara struktural. Secara keseluruhan 48,0% tes (9.721 dari 20.243) berstatus invalid. Pertimbangkan juga
   melaporkan valid ratio untuk tes baru saja (*explore*).
-- **Tes "failing" belum tentu menemukan defek.** 31,0% tes (6.280 dari 20.243) gagal di versi buggy, tetapi
+- **Tes "failing" belum tentu menemukan defek** *(eksploratif)*. 31,0% tes (6.280 dari 20.243) gagal di versi buggy, tetapi
   hanya **17 siklus** (10 pasangan seed–bug) yang menghasilkan deteksi terkonfirmasi (gagal di buggy dan lolos
   di fixed): A1 1, A2 6, AISQA-Loop 1, B2 9 dan B3 0. Hanya tiga bug yang pernah terdeteksi: Lang-12, Lang-19
   dan Lang-29. Deteksi A2 dan B2 hampir seluruhnya berasal dari Lang-12 dan Lang-19; Lang-19 terdeteksi di
   kelima seed oleh A2 dan B2. Dengan hanya tiga bug, perbedaan antarkonfigurasi pada metrik deteksi rapuh.
   Sisa tes gagal kemungkinan besar oracle LLM yang salah.
-- **Hasil akhir tidak menunjukkan keunggulan yang signifikan bagi AISQA-Loop pada run ini.** Uji H2
+- **Hasil akhir tidak menunjukkan keunggulan yang signifikan bagi AISQA-Loop pada run ini** *(eksploratif; hasil run matched ada di atas)*. Uji H2
   (cakupan AISQA-Loop dikurangi B2, berpasangan per bug dan seed) memberi selisih +5,43 pp, Wilcoxon
   p = 0,3801, A12 = 0,555, yaitu tidak signifikan (`results/tables.tex`). Pada tabel RQ2 yang sama B2 (satu
   kali panggilan LLM, tanpa DPA) memiliki valid ratio tertinggi (58,3 dibanding 46,3 untuk AISQA-Loop) dan
   median deteksi per seed tertinggi (2 dibanding 0). Kolom deteksi di tabel adalah median per seed dari jumlah
   bug terdeteksi, sehingga berbeda dari hitungan total siklus di atas. Laporkan apa adanya dan jangan mengubah
   protokol atau konfigurasi untuk memperbaiki angka ini.
-- **Seed hampir tidak berpengaruh pada B2, dan sebagian pada B3**, karena temperature 0 dan keduanya tidak
+- **Seed hampir tidak berpengaruh pada B2, dan sebagian pada B3** *(eksploratif; B2 dan B3 berasal dari run ini)*, karena temperature 0 dan keduanya tidak
   punya komponen acak. Lima seed B2 praktis setara dengan satu sampel per bug; perhitungkan ini dalam uji
   statistik berpasangan. Ini juga menggelembungkan hitungan deteksi B2 (9 siklus berasal dari hanya dua bug).
 
@@ -164,8 +209,8 @@ yang terpotong diulang dari awal, dan tidak ada record ganda di berkas akhir.
   untuk model yang lebih besar atau model API.
 - commons-lang versi ini dikompilasi dengan `-source 6`, sehingga tes LLM yang memakai fitur Java 7 ke atas
   (misalnya *diamond operator*) menjadi invalid.
-- AUC tidak terdefinisi pada bug 4, 19, 23 dan 28, sehingga bug ini tidak ikut dalam rata-rata AUC (115 dari
-  135 record per konfigurasi). Untuk bug 28 penyebabnya sudah diperiksa: semua method kelas yang diubah
+- *(eksploratif)* AUC tidak terdefinisi pada bug 4, 19, 23 dan 28, sehingga bug ini tidak ikut dalam rata-rata AUC (115 dari
+  135 record per konfigurasi; di run matched AUC terdefinisi pada 23 dari 27 bug). Untuk bug 28 penyebabnya sudah diperiksa: semua method kelas yang diubah
   bersifat defektif. Penyebab pada tiga bug lain belum diperiksa.
 - RQ3 dan RQ4 (mikroservis) belum dijalankan; keduanya membutuhkan repositori dan konfigurasi sistem Anda.
 - Kemungkinan kontaminasi data pra-latih model: lihat catatan di bagian 2.
