@@ -1,0 +1,88 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 13345.91it/s]
+seed=2 bug=30 A1 Without online update: tests=30 valid=60.0% cov=12.1% detected=False
+seed=2 bug=30 A2 Without execution feedback: tests=30 valid=56.7% cov=11.8% detected=False
+seed=2 bug=30 AISQA-Loop: tests=30 valid=60.0% cov=12.1% detected=False
+seed=2 bug=29 A1 Without online update: tests=30 valid=66.7% cov=74.6% detected=False
+seed=2 bug=29 A2 Without execution feedback: tests=30 valid=63.3% cov=77.5% detected=False
+seed=2 bug=29 AISQA-Loop: tests=30 valid=66.7% cov=74.6% detected=False
+seed=2 bug=28 A1 Without online update: tests=30 valid=30.0% cov=71.4% detected=False
+seed=2 bug=28 A2 Without execution feedback: tests=30 valid=100.0% cov=57.1% detected=False
+seed=2 bug=28 AISQA-Loop: tests=30 valid=33.3% cov=57.1% detected=False
+seed=2 bug=27 A1 Without online update: tests=30 valid=100.0% cov=23.3% detected=False
+seed=2 bug=27 A2 Without execution feedback: tests=30 valid=100.0% cov=23.0% detected=False
+seed=2 bug=27 AISQA-Loop: tests=30 valid=100.0% cov=23.3% detected=False
+seed=2 bug=26 A1 Without online update: tests=30 valid=0.0% cov=0.0% detected=False
+seed=2 bug=26 A2 Without execution feedback: tests=30 valid=0.0% cov=0.0% detected=False
+seed=2 bug=26 AISQA-Loop: tests=30 valid=0.0% cov=0.0% detected=False
+seed=2 bug=24 A1 Without online update: tests=30 valid=100.0% cov=23.7% detected=False
+seed=2 bug=24 A2 Without execution feedback: tests=30 valid=100.0% cov=23.2% detected=False
+seed=2 bug=24 AISQA-Loop: tests=30 valid=100.0% cov=23.7% detected=False
+seed=2 bug=23 A1 Without online update: tests=30 valid=13.3% cov=7.7% detected=False
+seed=2 bug=23 A2 Without execution feedback: tests=30 valid=30.0% cov=8.3% detected=False
+seed=2 bug=23 AISQA-Loop: tests=30 valid=13.3% cov=7.7% detected=False
+seed=2 bug=22 A1 Without online update: tests=30 valid=6.7% cov=4.3% detected=False
+seed=2 bug=22 A2 Without execution feedback: tests=30 valid=10.0% cov=4.6% detected=False
+seed=2 bug=22 AISQA-Loop: tests=30 valid=6.7% cov=4.3% detected=False
+seed=2 bug=21 A1 Without online update: tests=30 valid=60.0% cov=9.1% detected=False
+seed=2 bug=21 A2 Without execution feedback: tests=30 valid=60.0% cov=22.2% detected=False
+seed=2 bug=21 AISQA-Loop: tests=30 valid=60.0% cov=9.1% detected=False
+resuming seed=2 at eval bug #9 config #0
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 15972.03it/s]
+seed=2 bug=20 A1 Without online update: tests=30 valid=56.7% cov=13.7% detected=False
+seed=2 bug=20 A2 Without execution feedback: tests=30 valid=63.3% cov=13.5% detected=False
+seed=2 bug=20 AISQA-Loop: tests=30 valid=56.7% cov=13.7% detected=False
+seed=2 bug=19 A1 Without online update: tests=30 valid=26.7% cov=75.0% detected=False
+seed=2 bug=19 A2 Without execution feedback: tests=29 valid=100.0% cov=60.7% detected=True
+seed=2 bug=19 AISQA-Loop: tests=30 valid=43.3% cov=89.3% detected=False
+seed=2 bug=17 A1 Without online update: tests=30 valid=23.3% cov=65.6% detected=False
+seed=2 bug=17 A2 Without execution feedback: tests=30 valid=13.3% cov=3.1% detected=False
+seed=2 bug=17 AISQA-Loop: tests=30 valid=20.0% cov=65.6% detected=False
+seed=2 bug=16 A1 Without online update: tests=30 valid=100.0% cov=24.0% detected=False
+seed=2 bug=16 A2 Without execution feedback: tests=30 valid=100.0% cov=24.0% detected=False
+seed=2 bug=16 AISQA-Loop: tests=30 valid=100.0% cov=24.0% detected=False
+seed=2 bug=15 A1 Without online update: tests=30 valid=26.7% cov=12.4% detected=False
+seed=2 bug=15 A2 Without execution feedback: tests=30 valid=20.0% cov=5.1% detected=False
+seed=2 bug=15 AISQA-Loop: tests=30 valid=30.0% cov=12.4% detected=False
+seed=2 bug=14 A1 Without online update: tests=30 valid=53.3% cov=11.8% detected=False
+seed=2 bug=14 A2 Without execution feedback: tests=30 valid=63.3% cov=14.4% detected=False
+seed=2 bug=14 AISQA-Loop: tests=30 valid=53.3% cov=11.8% detected=False
+seed=2 bug=13 A1 Without online update: tests=30 valid=46.7% cov=34.5% detected=False
+seed=2 bug=13 A2 Without execution feedback: tests=30 valid=36.7% cov=17.2% detected=False
+seed=2 bug=13 AISQA-Loop: tests=30 valid=33.3% cov=31.0% detected=False
+seed=2 bug=12 A1 Without online update: tests=30 valid=63.3% cov=68.4% detected=False
+seed=2 bug=12 A2 Without execution feedback: tests=29 valid=82.8% cov=80.7% detected=True
+seed=2 bug=12 AISQA-Loop: tests=30 valid=66.7% cov=75.4% detected=False
+seed=2 bug=11 A1 Without online update: tests=30 valid=83.3% cov=82.3% detected=False
+seed=2 bug=11 A2 Without execution feedback: tests=30 valid=86.7% cov=82.3% detected=False
+seed=2 bug=11 AISQA-Loop: tests=30 valid=76.7% cov=79.0% detected=False
+seed=2 bug=10 A1 Without online update: tests=30 valid=0.0% cov=0.0% detected=False
+seed=2 bug=10 A2 Without execution feedback: tests=30 valid=0.0% cov=0.0% detected=False
+resuming seed=2 at eval bug #18 config #2
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 12500.81it/s]
+seed=2 bug=10 AISQA-Loop: tests=30 valid=3.3% cov=19.4% detected=False
+seed=2 bug=9 A1 Without online update: tests=30 valid=3.3% cov=18.7% detected=False
+seed=2 bug=9 A2 Without execution feedback: tests=30 valid=3.3% cov=18.7% detected=False
+resuming seed=2 at eval bug #19 config #2
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 9195.20it/s]
+seed=2 bug=9 AISQA-Loop: tests=30 valid=3.3% cov=18.7% detected=False
+seed=2 bug=8 A1 Without online update: tests=30 valid=0.0% cov=0.0% detected=False
+seed=2 bug=8 A2 Without execution feedback: tests=30 valid=0.0% cov=0.0% detected=False
+seed=2 bug=8 AISQA-Loop: tests=30 valid=0.0% cov=0.0% detected=False
+seed=2 bug=7 A1 Without online update: tests=30 valid=100.0% cov=24.2% detected=False
+seed=2 bug=7 A2 Without execution feedback: tests=30 valid=100.0% cov=22.4% detected=False
+seed=2 bug=7 AISQA-Loop: tests=30 valid=100.0% cov=24.2% detected=False
+seed=2 bug=6 A1 Without online update: tests=30 valid=26.7% cov=82.1% detected=False
+seed=2 bug=6 A2 Without execution feedback: tests=30 valid=10.0% cov=3.6% detected=False
+seed=2 bug=6 AISQA-Loop: tests=30 valid=23.3% cov=60.7% detected=False
+seed=2 bug=5 A1 Without online update: tests=30 valid=100.0% cov=93.2% detected=False
+seed=2 bug=5 A2 Without execution feedback: tests=30 valid=100.0% cov=91.9% detected=False
+seed=2 bug=5 AISQA-Loop: tests=30 valid=100.0% cov=93.2% detected=False
+seed=2 bug=4 A1 Without online update: tests=30 valid=0.0% cov=0.0% detected=False
+seed=2 bug=4 A2 Without execution feedback: tests=30 valid=0.0% cov=0.0% detected=False
+seed=2 bug=4 AISQA-Loop: tests=30 valid=0.0% cov=0.0% detected=False
+seed=2 bug=3 A1 Without online update: tests=30 valid=83.3% cov=16.8% detected=False
+seed=2 bug=3 A2 Without execution feedback: tests=30 valid=83.3% cov=14.2% detected=False
+seed=2 bug=3 AISQA-Loop: tests=30 valid=83.3% cov=15.8% detected=False
+seed=2 bug=1 A1 Without online update: tests=30 valid=83.3% cov=16.7% detected=False
+seed=2 bug=1 A2 Without execution feedback: tests=30 valid=83.3% cov=11.6% detected=False
+seed=2 bug=1 AISQA-Loop: tests=30 valid=83.3% cov=13.1% detected=False

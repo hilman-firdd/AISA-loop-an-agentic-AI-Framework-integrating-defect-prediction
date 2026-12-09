@@ -1,0 +1,56 @@
+[2026-12-06 04:23:40] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-12-06 04:23:40] warmup=10 configs=[A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-12-06 04:23:41] seed 0: start (attempt 1)
+[2026-12-06 04:23:41] seed 1: start (attempt 1)
+[2026-12-06 04:23:41] seed 2: start (attempt 1)
+[2026-12-06 04:23:41] seed 3: start (attempt 1)
+[2026-12-06 04:23:41] seed 4: start (attempt 1)
+[2026-12-06 17:52:32] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-12-06 17:52:32] warmup=10 configs=[A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-12-06 17:52:32] seed 0: resume from checkpoint (attempt 1)
+[2026-12-06 17:52:32] seed 1: resume from checkpoint (attempt 1)
+[2026-12-06 17:52:32] seed 2: resume from checkpoint (attempt 1)
+[2026-12-06 17:52:32] seed 3: resume from checkpoint (attempt 1)
+[2026-12-06 17:52:32] seed 4: resume from checkpoint (attempt 1)
+[2026-12-07 17:33:40] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-12-07 17:33:40] warmup=10 configs=[A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-12-07 17:33:41] seed 0: resume from checkpoint (attempt 1)
+[2026-12-07 17:33:41] seed 1: resume from checkpoint (attempt 1)
+[2026-12-07 17:33:41] seed 2: resume from checkpoint (attempt 1)
+[2026-12-07 17:33:41] seed 3: resume from checkpoint (attempt 1)
+[2026-12-07 17:33:41] seed 4: resume from checkpoint (attempt 1)
+[2026-12-07 20:38:39] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-12-07 20:38:39] warmup=10 configs=[A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-12-07 20:38:39] seed 0: resume from checkpoint (attempt 1)
+[2026-12-07 20:38:39] seed 1: resume from checkpoint (attempt 1)
+[2026-12-07 20:38:39] seed 2: resume from checkpoint (attempt 1)
+[2026-12-07 20:38:39] seed 3: resume from checkpoint (attempt 1)
+[2026-12-07 20:38:39] seed 4: resume from checkpoint (attempt 1)
+[2026-12-08 05:24:57] seed 2: done
+[2026-12-08 10:12:44] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-12-08 10:12:44] warmup=10 configs=[A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-12-08 10:12:45] seed 0: resume from checkpoint (attempt 1)
+[2026-12-08 10:12:45] seed 1: resume from checkpoint (attempt 1)
+[2026-12-08 10:12:45] seed 2 already done, skipping
+[2026-12-08 10:12:45] seed 3: resume from checkpoint (attempt 1)
+[2026-12-08 10:12:45] seed 4: resume from checkpoint (attempt 1)
+[2026-12-08 12:03:50] seed 1: done
+[2026-12-08 20:45:39] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-12-08 20:45:39] warmup=10 configs=[A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-12-08 20:45:39] seed 0: resume from checkpoint (attempt 1)
+[2026-12-08 20:45:39] seed 1 already done, skipping
+[2026-12-08 20:45:39] seed 2 already done, skipping
+[2026-12-08 20:45:39] seed 3: resume from checkpoint (attempt 1)
+[2026-12-08 20:45:39] seed 4: resume from checkpoint (attempt 1)
+[2026-12-09 00:15:30] seed 3: done
+[2026-12-09 03:53:52] seed 4: done
+[2026-12-09 07:22:27] project=Lang bugs=1-40 -> 37 active (dropped deprecated: 2 18 25)
+[2026-12-09 07:22:27] warmup=10 configs=[A1 A2 FULL] seeds=[0 1 2 3 4] budget=30 dpa=code model=qwen2.5-coder:7b-ctx16k image=aisqa-d4j-torch parallel=5
+[2026-12-09 07:22:27] seed 0: resume from checkpoint (attempt 1)
+[2026-12-09 07:22:27] seed 1 already done, skipping
+[2026-12-09 07:22:27] seed 2 already done, skipping
+[2026-12-09 07:22:27] seed 3 already done, skipping
+[2026-12-09 07:22:27] seed 4 already done, skipping
+[2026-12-09 10:30:05] seed 0: done
+[2026-12-09 10:30:05] merged      945 records into /Users/macbookprom3pro/Documents/RISET/AISA-loop an agentic AI Framework integrating defect prediction/aisqa-loop/results/d4j_matched/Lang.jsonl
+[2026-12-09 10:30:05] finished (fail=0)

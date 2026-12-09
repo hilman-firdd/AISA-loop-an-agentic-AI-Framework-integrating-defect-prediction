@@ -1,0 +1,84 @@
+{
+  "H2": {
+    "n": 27,
+    "mean": 2.162025287226408,
+    "median": 0.22099447513812098,
+    "wins": 14,
+    "losses": 13,
+    "top3": {
+      "17": 46.25,
+      "6": 54.29,
+      "4": 75.65
+    },
+    "mean_without_max": -0.6645188906896329,
+    "p_holm": 1.0,
+    "bootstrap95": [
+      -5.879245730328888,
+      11.37885803223906
+    ]
+  },
+  "control_A1_vs_B5": [
+    {
+      "metric": "auc",
+      "ref": "A1 Without online update",
+      "other": "B5 Offline DPA",
+      "n": 23,
+      "mean_ref": 0.4831840487537615,
+      "mean_other": 0.4831840487537615,
+      "mean_diff": 0.0,
+      "median_diff": 0.0,
+      "p_raw": 1.0,
+      "wins": 0,
+      "losses": 0,
+      "ties": 23,
+      "a12_marginal": 0.5,
+      "p_holm": 1.0
+    },
+    {
+      "metric": "accuracy",
+      "ref": "A1 Without online update",
+      "other": "B5 Offline DPA",
+      "n": 27,
+      "mean_ref": 0.6645083951973579,
+      "mean_other": 0.6645083951973579,
+      "mean_diff": 0.0,
+      "median_diff": 0.0,
+      "p_raw": 1.0,
+      "wins": 0,
+      "losses": 0,
+      "ties": 27,
+      "a12_marginal": 0.5,
+      "p_holm": 1.0
+    }
+  ],
+  "exposure": {
+    "retrain_steps_full": 1,
+    "total_steps_full": 4050,
+    "detections_full": 1,
+    "runs_full": 135,
+    "calls": {
+      "A1 Without online update": 4050,
+      "A2 Without execution feedback": 4044,
+      "AISQA-Loop": 4049,
+      "B2 Single-shot LLM": 4050,
+      "B3 Multi-agent without RL": 4050
+    },
+    "tokens_rel_to_B2": {
+      "A1 Without online update": 1.58,
+      "A2 Without execution feedback": 1.5,
+      "AISQA-Loop": 1.58,
+      "B2 Single-shot LLM": 1.0,
+      "B3 Multi-agent without RL": 1.45
+    },
+    "summed_cycle_hours": {
+      "A1 Without online update": 80.38,
+      "A2 Without execution feedback": 78.83,
+      "AISQA-Loop": 80.88,
+      "B2 Single-shot LLM": 75.84,
+      "B3 Multi-agent without RL": 95.09
+    },
+    "auc_defined_bugs": 23,
+    "flaky_total": 4,
+    "constant_prediction_series": 8
+  }
+}
