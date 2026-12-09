@@ -46,6 +46,9 @@ PRESETS = {
     "A1": dict(name="A1 Without online update", online_update=False),
     "A2": dict(name="A2 Without execution feedback", exec_feedback=False),
     "FULL": dict(name="AISQA-Loop"),
+    # reviewer M1: same DPA, online update, feedback and repair as FULL; fixed schedule instead of PPO;
+    # RETRAIN is taken as soon as a label is pending (the same rule a greedy allocator would use)
+    "FS": dict(name="FULL-static allocator", coordinator="static_retrain"),
 }
 
 
@@ -208,4 +211,6 @@ def make_coordinator(cfg: LoopConfig, seed=0):
         return RLCoordinator(seed=seed)
     if cfg.coordinator == "static":
         return StaticCoordinator()
+    if cfg.coordinator == "static_retrain":
+        return StaticCoordinator(retrain_when_pending=True)
     return None
