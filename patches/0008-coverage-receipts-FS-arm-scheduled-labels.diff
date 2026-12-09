@@ -1,0 +1,233 @@
+diff --git a/aisqa/agents/coordinator.py b/aisqa/agents/coordinator.py
+index 5428bbb..59b00b0 100644
+--- a/aisqa/agents/coordinator.py
++++ b/aisqa/agents/coordinator.py
+@@ -23,13 +23,16 @@ def state_features(cov, invalid_rate, fail_rate, unc_risk, budget_frac, n_pendin
+ class StaticCoordinator:
+     """Baseline B3: fixed budget split, no learning."""
+ 
+-    def __init__(self, explore_frac=0.7, retrain_every=0):
++    def __init__(self, explore_frac=0.7, retrain_every=0, retrain_when_pending=False):
+         self.explore_frac = explore_frac
+         self.retrain_every = retrain_every
++        self.retrain_when_pending = retrain_when_pending
+         self.k = 0
+ 
+     def act(self, s: np.ndarray, mask: np.ndarray) -> int:
+         self.k += 1
++        if self.retrain_when_pending and mask[2]:
++            return 2
+         if self.retrain_every and self.k % self.retrain_every == 0 and mask[2]:
+             return 2
+         want = 0 if (self.k % 10) < self.explore_frac * 10 else 1
+diff --git a/aisqa/loop.py b/aisqa/loop.py
+index 1f5bd37..5a9b233 100644
+--- a/aisqa/loop.py
++++ b/aisqa/loop.py
+@@ -46,6 +46,9 @@ PRESETS = {
+     "A1": dict(name="A1 Without online update", online_update=False),
+     "A2": dict(name="A2 Without execution feedback", exec_feedback=False),
+     "FULL": dict(name="AISQA-Loop"),
++    # reviewer M1: same DPA, online update, feedback and repair as FULL; fixed schedule instead of PPO;
++    # RETRAIN is taken as soon as a label is pending (the same rule a greedy allocator would use)
++    "FS": dict(name="FULL-static allocator", coordinator="static_retrain"),
+ }
+ 
+ 
+@@ -208,4 +211,6 @@ def make_coordinator(cfg: LoopConfig, seed=0):
+         return RLCoordinator(seed=seed)
+     if cfg.coordinator == "static":
+         return StaticCoordinator()
++    if cfg.coordinator == "static_retrain":
++        return StaticCoordinator(retrain_when_pending=True)
+     return None
+diff --git a/aisqa/runners/defects4j.py b/aisqa/runners/defects4j.py
+index 4646623..5398d09 100644
+--- a/aisqa/runners/defects4j.py
++++ b/aisqa/runners/defects4j.py
+@@ -177,21 +177,40 @@ class Defects4JRunner(Runner):
+         path.unlink(missing_ok=True)
+         return Outcome(status, msg, covered)
+ 
++    # Coverage receipts (patch 0008): one entry per coverage call, so that every counted line can be tied
++    # to a fresh report of this test. A missing or failed report is recorded as such, never as zero coverage
++    # of a stale file.
++    coverage_receipts: list
++
++    def reset_receipts(self):
++        self.coverage_receipts = []
++        (self.buggy / "coverage.xml").unlink(missing_ok=True)
++
+     def _coverage(self, test) -> set:
++        if not hasattr(self, "coverage_receipts"):
++            self.coverage_receipts = []
+         _p, fqcn, _c = self._test_path(self.buggy, self.test_dir, test)
+         inst = self.root / "instrument.txt"
+         inst.write_text("\n".join(sorted({m.class_name for m in self._methods})))
+         path, _, code = self._test_path(self.buggy, self.test_dir, test)
+         path.write_text(code)
+-        sh([D4J, "coverage", "-w", str(self.buggy), "-t", f"{fqcn}::testGenerated", "-i", str(inst)])
+-        cov = set()
+         xml = self.buggy / "coverage.xml"
++        xml.unlink(missing_ok=True)                     # never read a report left by an earlier test or arm
++        rc, out = sh([D4J, "coverage", "-w", str(self.buggy), "-t", f"{fqcn}::testGenerated", "-i", str(inst)])
++        receipt = {"test": test.id, "target": test.target, "rc": rc, "report": xml.exists(), "lines": 0}
++        self.coverage_receipts.append(receipt)
++        cov = set()
++        if rc != 0 or not xml.exists():
++            receipt["status"] = "missing_report"
++            return cov
++        receipt["status"] = "fresh_report"
+         if xml.exists():
+             for c in ET.parse(xml).getroot().iter("class"):
+                 fname = c.get("filename", "")
+                 for ln in c.iter("line"):
+                     if int(ln.get("hits", "0")) > 0:
+                         cov.add((fname, int(ln.get("number"))))
++        receipt["lines"] = len(cov)
+         return cov
+ 
+     def confirm_defect(self, test: TestCase) -> bool:
+diff --git a/experiments/run_defects4j.py b/experiments/run_defects4j.py
+index eebcca5..63b5446 100644
+--- a/experiments/run_defects4j.py
++++ b/experiments/run_defects4j.py
+@@ -55,6 +55,7 @@ def main():
+     ap.add_argument("--workdir", default="/tmp/aisqa_d4j")
+     ap.add_argument("--out", default="results/d4j")
+     ap.add_argument("--keep-checkouts", action="store_true")
++    ap.add_argument("--eval-bugs", default="", help="comma list: evaluate only these bugs after the warm-up (diagnostics)")
+     ap.add_argument("--matched-warmup", action="store_true",
+                     help="fit ONE DPA per seed on the warm-up bugs and give every arm (B5, A1, A2, FULL) an "
+                          "independent copy, so arms start from the same model state (default: each arm "
+@@ -78,6 +79,9 @@ def main():
+     write_scores = JsonlWriter(out / "risk_scores.jsonl") if args.save_scores else None
+     bugs = parse_bugs(args.bugs, args.order)
+     warm, evalb = bugs[: args.warmup], bugs[args.warmup:]
++    if args.eval_bugs:
++        keep = {int(x) for x in args.eval_bugs.split(",")}
++        evalb = [b for b in evalb if b in keep]
+ 
+     for si, seed in enumerate(args.seeds):
+         if ck is not None and si < args.seeds.index(ck["seed"]):
+@@ -91,7 +95,7 @@ def main():
+             if args.matched_warmup:
+                 base = make_dpa(args.dpa, online=True, seed=seed)
+             else:
+-                dpas = {k: make_dpa(args.dpa, online=(k in ("FULL", "A2")), seed=seed) for k in keys}
++                dpas = {k: make_dpa(args.dpa, online=(k in ("FULL", "A2", "FS")), seed=seed) for k in keys}
+             coords = {k: make_coordinator(make_config(k), seed) for k in args.configs}
+             wm, wl = [], []
+             for b in warm:
+@@ -103,7 +107,7 @@ def main():
+                     r.cleanup()
+             if args.matched_warmup:
+                 base.fit(wm, wl)
+-                dpas = {k: clone_dpa(base, online=(k in ("FULL", "A2"))) for k in keys}
++                dpas = {k: clone_dpa(base, online=(k in ("FULL", "A2", "FS"))) for k in keys}
+             else:
+                 for d in dpas.values():
+                     d.fit(wm, wl)
+@@ -130,10 +134,13 @@ def main():
+                 cfg = make_config(key, budget=args.budget)
+                 llm = make_llm(temperature=args.temperature, seed=seed)
+                 tga = TestGenerationAgent(llm, use_feedback=cfg.exec_feedback)
++                if hasattr(runner, "reset_receipts"):
++                    runner.reset_receipts()               # patch 0008: no report survives into the next arm
+                 res = run_cycle(runner, cfg, tga, dpas.get(key), coords[key])
+                 rec = {"rq": "RQ2", "project": args.project, "bug": b, "seed": seed,
+                        **res.to_dict(), "llm_model": llm.model, "llm_usage": llm.usage(),
+-                       "code_hash": chash, "matched_warmup": bool(args.matched_warmup)}
++                       "code_hash": chash, "matched_warmup": bool(args.matched_warmup),
++                       "coverage_receipts": list(getattr(runner, "coverage_receipts", []))}
+                 if write_scores is not None:
+                     write_scores({"bug": b, "seed": seed, "config": cfg.name, "risk": res.risk_before})
+                 rec.pop("risk_before")
+diff --git a/experiments/scheduled_label_update.py b/experiments/scheduled_label_update.py
+new file mode 100644
+index 0000000..c532197
+--- /dev/null
++++ b/experiments/scheduled_label_update.py
+@@ -0,0 +1,82 @@
++"""Scheduled-label experiment (reviewer report M3): what can the online update do when labels do arrive?
++
++For each seed, one DPA is fitted on the warm-up bugs and cloned three times:
++  frozen      never updated (the B5/A1 reference),
++  pos_only    after each evaluated bug, updated with that bug's verified defective methods as positives
++              (the label type the loop produces, but delivered on schedule for every bug),
++  full        after each evaluated bug, updated with all of that bug's method labels (positives and negatives).
++Each bug is scored before its own labels are used (prequential). No LLM and no test generation are needed;
++only Defects4J checkouts and the code DPA.
++
++Usage (inside the aisqa-d4j container, like run_defects4j.py):
++  python experiments/scheduled_label_update.py --project Lang --bugs 1-40 --warmup 10 \
++      --seeds 0 1 2 3 4 --out results/d4j_scheduled
++Output: <out>/scheduled.jsonl with per bug, seed and arm: AUC, average precision, recall@5, accuracy,
++recall, FPR, MCC, and the label count fed after the bug.
++"""
++import argparse, json, random, sys
++from pathlib import Path
++
++import numpy as np
++from sklearn.metrics import average_precision_score, roc_auc_score
++
++sys.path.insert(0, str(Path(__file__).resolve().parent))
++from common import clone_dpa, make_dpa                   # noqa: E402  (puts the repo root on sys.path)
++from aisqa.metrics import classification_metrics          # noqa: E402
++from aisqa.runners.defects4j import Defects4JRunner       # noqa: E402
++
++
++def parse_bugs(spec):
++    out = []
++    for part in spec.split(","):
++        a, _, b = part.partition("-")
++        out += list(range(int(a), int(b or a) + 1))
++    return out
++
++
++def main():
++    ap = argparse.ArgumentParser()
++    ap.add_argument("--project", default="Lang")
++    ap.add_argument("--bugs", default="1-40")
++    ap.add_argument("--warmup", type=int, default=10)
++    ap.add_argument("--seeds", type=int, nargs="+", default=[0, 1, 2, 3, 4])
++    ap.add_argument("--workdir", default="/tmp/aisqa_d4j")
++    ap.add_argument("--out", default="results/d4j_scheduled")
++    ap.add_argument("--deprecated", default="2,18,25")
++    a = ap.parse_args()
++    dep = {int(x) for x in a.deprecated.split(",") if x}
++    bugs = sorted([b for b in parse_bugs(a.bugs) if b not in dep], reverse=True)
++    warm, evalb = bugs[: a.warmup], bugs[a.warmup:]
++    out = Path(a.out); out.mkdir(parents=True, exist_ok=True)
++    fh = open(out / "scheduled.jsonl", "a")
++    for seed in a.seeds:
++        random.seed(seed); np.random.seed(seed)
++        base = make_dpa("code", online=True, seed=seed)
++        wm, wl = [], []
++        for b in warm:
++            r = Defects4JRunner(a.project, b, a.workdir); t = r.ground_truth()
++            wm += r.methods(); wl += [int(m.id in t) for m in r.methods()]; r.cleanup()
++        base.fit(wm, wl)
++        arms = {"frozen": clone_dpa(base, online=False), "pos_only": clone_dpa(base, online=True),
++                "full": clone_dpa(base, online=True)}
++        for b in evalb:
++            r = Defects4JRunner(a.project, b, a.workdir); truth = r.ground_truth(); ms = r.methods()
++            y = np.array([m.id in truth for m in ms])
++            for name, dpa in arms.items():
++                risk = dpa.score(ms); p = np.array([risk[m.id] for m in ms])
++                rec = {"bug": b, "seed": seed, "arm": name, **classification_metrics(y.astype(int), (p >= 0.5).astype(int), p)}
++                if 0 < y.sum() < len(y):
++                    rec["auc"] = float(roc_auc_score(y, p)); rec["ap"] = float(average_precision_score(y, p))
++                    top = [m.id for m, _ in sorted(zip(ms, p), key=lambda kv: (-round(kv[1], 6), kv[0].id))][:5]
++                    rec["recall_at_5"] = sum(t in truth for t in top) / y.sum()
++                if name == "pos_only":
++                    pos = [m for m in ms if m.id in truth]; dpa.update(pos, [1] * len(pos)); rec["labels_fed"] = len(pos)
++                elif name == "full":
++                    dpa.update(ms, [int(m.id in truth) for m in ms]); rec["labels_fed"] = len(ms)
++                fh.write(json.dumps(rec) + "\n"); fh.flush()
++            r.cleanup()
++            print(f"seed={seed} bug={b} done", flush=True)
++
++
++if __name__ == "__main__":
++    main()

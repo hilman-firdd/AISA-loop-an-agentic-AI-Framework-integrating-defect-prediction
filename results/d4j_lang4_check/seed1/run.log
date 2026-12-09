@@ -1,0 +1,4 @@
+Loading weights:   0%|          | 0/199 [00:00<?, ?it/s]Loading weights: 100%|██████████| 199/199 [00:00<00:00, 24200.95it/s]
+seed=1 bug=4 A1 Without online update: tests=30 valid=3.3% cov=91.3% detected=False
+seed=1 bug=4 A2 Without execution feedback: tests=30 valid=0.0% cov=0.0% detected=False
+seed=1 bug=4 AISQA-Loop: tests=30 valid=3.3% cov=91.3% detected=False

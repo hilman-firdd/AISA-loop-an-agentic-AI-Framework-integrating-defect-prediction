@@ -1,6 +1,6 @@
 results/logs/
 results/_backup/
 results/d4j_matched_trial_code/
-results/d4j_matched/seed*/checkpoint.pkl
+results/*/seed*/checkpoint.pkl
 __pycache__/
 *.pyc

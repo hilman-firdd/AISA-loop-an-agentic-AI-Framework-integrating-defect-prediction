@@ -177,21 +177,40 @@ class Defects4JRunner(Runner):
         path.unlink(missing_ok=True)
         return Outcome(status, msg, covered)
 
+    # Coverage receipts (patch 0008): one entry per coverage call, so that every counted line can be tied
+    # to a fresh report of this test. A missing or failed report is recorded as such, never as zero coverage
+    # of a stale file.
+    coverage_receipts: list
+
+    def reset_receipts(self):
+        self.coverage_receipts = []
+        (self.buggy / "coverage.xml").unlink(missing_ok=True)
+
     def _coverage(self, test) -> set:
+        if not hasattr(self, "coverage_receipts"):
+            self.coverage_receipts = []
         _p, fqcn, _c = self._test_path(self.buggy, self.test_dir, test)
         inst = self.root / "instrument.txt"
         inst.write_text("\n".join(sorted({m.class_name for m in self._methods})))
         path, _, code = self._test_path(self.buggy, self.test_dir, test)
         path.write_text(code)
-        sh([D4J, "coverage", "-w", str(self.buggy), "-t", f"{fqcn}::testGenerated", "-i", str(inst)])
-        cov = set()
         xml = self.buggy / "coverage.xml"
+        xml.unlink(missing_ok=True)                     # never read a report left by an earlier test or arm
+        rc, out = sh([D4J, "coverage", "-w", str(self.buggy), "-t", f"{fqcn}::testGenerated", "-i", str(inst)])
+        receipt = {"test": test.id, "target": test.target, "rc": rc, "report": xml.exists(), "lines": 0}
+        self.coverage_receipts.append(receipt)
+        cov = set()
+        if rc != 0 or not xml.exists():
+            receipt["status"] = "missing_report"
+            return cov
+        receipt["status"] = "fresh_report"
         if xml.exists():
             for c in ET.parse(xml).getroot().iter("class"):
                 fname = c.get("filename", "")
                 for ln in c.iter("line"):
                     if int(ln.get("hits", "0")) > 0:
                         cov.add((fname, int(ln.get("number"))))
+        receipt["lines"] = len(cov)
         return cov
 
     def confirm_defect(self, test: TestCase) -> bool:

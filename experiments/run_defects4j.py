@@ -55,6 +55,7 @@ def main():
     ap.add_argument("--workdir", default="/tmp/aisqa_d4j")
     ap.add_argument("--out", default="results/d4j")
     ap.add_argument("--keep-checkouts", action="store_true")
+    ap.add_argument("--eval-bugs", default="", help="comma list: evaluate only these bugs after the warm-up (diagnostics)")
     ap.add_argument("--matched-warmup", action="store_true",
                     help="fit ONE DPA per seed on the warm-up bugs and give every arm (B5, A1, A2, FULL) an "
                          "independent copy, so arms start from the same model state (default: each arm "
@@ -78,6 +79,9 @@ def main():
     write_scores = JsonlWriter(out / "risk_scores.jsonl") if args.save_scores else None
     bugs = parse_bugs(args.bugs, args.order)
     warm, evalb = bugs[: args.warmup], bugs[args.warmup:]
+    if args.eval_bugs:
+        keep = {int(x) for x in args.eval_bugs.split(",")}
+        evalb = [b for b in evalb if b in keep]
 
     for si, seed in enumerate(args.seeds):
         if ck is not None and si < args.seeds.index(ck["seed"]):
@@ -91,7 +95,7 @@ def main():
             if args.matched_warmup:
                 base = make_dpa(args.dpa, online=True, seed=seed)
             else:
-                dpas = {k: make_dpa(args.dpa, online=(k in ("FULL", "A2")), seed=seed) for k in keys}
+                dpas = {k: make_dpa(args.dpa, online=(k in ("FULL", "A2", "FS")), seed=seed) for k in keys}
             coords = {k: make_coordinator(make_config(k), seed) for k in args.configs}
             wm, wl = [], []
             for b in warm:
@@ -103,7 +107,7 @@ def main():
                     r.cleanup()
             if args.matched_warmup:
                 base.fit(wm, wl)
-                dpas = {k: clone_dpa(base, online=(k in ("FULL", "A2"))) for k in keys}
+                dpas = {k: clone_dpa(base, online=(k in ("FULL", "A2", "FS"))) for k in keys}
             else:
                 for d in dpas.values():
                     d.fit(wm, wl)
@@ -130,10 +134,13 @@ def main():
                 cfg = make_config(key, budget=args.budget)
                 llm = make_llm(temperature=args.temperature, seed=seed)
                 tga = TestGenerationAgent(llm, use_feedback=cfg.exec_feedback)
+                if hasattr(runner, "reset_receipts"):
+                    runner.reset_receipts()               # patch 0008: no report survives into the next arm
                 res = run_cycle(runner, cfg, tga, dpas.get(key), coords[key])
                 rec = {"rq": "RQ2", "project": args.project, "bug": b, "seed": seed,
                        **res.to_dict(), "llm_model": llm.model, "llm_usage": llm.usage(),
-                       "code_hash": chash, "matched_warmup": bool(args.matched_warmup)}
+                       "code_hash": chash, "matched_warmup": bool(args.matched_warmup),
+                       "coverage_receipts": list(getattr(runner, "coverage_receipts", []))}
                 if write_scores is not None:
                     write_scores({"bug": b, "seed": seed, "config": cfg.name, "risk": res.risk_before})
                 rec.pop("risk_before")

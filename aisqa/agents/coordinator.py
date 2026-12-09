@@ -23,13 +23,16 @@ def state_features(cov, invalid_rate, fail_rate, unc_risk, budget_frac, n_pendin
 class StaticCoordinator:
     """Baseline B3: fixed budget split, no learning."""
 
-    def __init__(self, explore_frac=0.7, retrain_every=0):
+    def __init__(self, explore_frac=0.7, retrain_every=0, retrain_when_pending=False):
         self.explore_frac = explore_frac
         self.retrain_every = retrain_every
+        self.retrain_when_pending = retrain_when_pending
         self.k = 0
 
     def act(self, s: np.ndarray, mask: np.ndarray) -> int:
         self.k += 1
+        if self.retrain_when_pending and mask[2]:
+            return 2
         if self.retrain_every and self.k % self.retrain_every == 0 and mask[2]:
             return 2
         want = 0 if (self.k % 10) < self.explore_frac * 10 else 1
